@@ -69,7 +69,7 @@ audio{background:none}
 .au-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .au-btns button.d{background:#ffe9e9;color:#c23b3b}
 .au-btns button:disabled{opacity:.45}
-.au-list{margin-top:10px}.au-p{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:8px;border-radius:10px;background:#f3f6ff;margin-bottom:6px;font-size:14px}.au-p.on{background:#dfe8ff;outline:2px solid var(--main)}.au-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.au-p button{border:0;border-radius:8px;background:#fff;padding:7px 9px;font-size:14px;color:var(--main-d);font-weight:700}.au-p button:disabled{opacity:.35}.au-bd{position:absolute;top:0;bottom:0;width:2px;background:#ffd84d;pointer-events:none;z-index:1}
+.au-list{margin-top:10px}.au-p{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:10px 8px;border-radius:10px;background:rgba(111,147,255,.16);color:inherit;margin-bottom:6px;font-size:14px}.au-p.on{background:rgba(111,147,255,.38);outline:2px solid var(--main)}.au-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.au-p button{border:0;border-radius:8px;background:#fff;padding:7px 9px;font-size:14px;color:var(--main-d);font-weight:700}.au-p button:disabled{opacity:.35}.au-bd{position:absolute;top:0;bottom:0;width:2px;background:#ffd84d;pointer-events:none;z-index:1}
 .au-t{display:flex;justify-content:space-between;font-size:14px;color:var(--text);margin-top:6px}
 .au-fx label{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
 </style>
@@ -150,7 +150,7 @@ audio{background:none}
 <section class="panel" id="p-aud">
   <div class="card">
     <h3>① 選擇音檔</h3>
-    <label class="pick"><input type="file" id="au-file">🎵 點這裡選音檔（mp3、m4a、wav…）</label>
+    <label class="pick"><input type="file" id="au-file" multiple>🎵 點這裡選音檔（可一次選好幾個）</label>
     <div class="hint" id="au-name">也可以選影片，只會取出聲音。</div>
   </div>
   <div class="card" id="au-edit" style="display:none">
@@ -629,9 +629,10 @@ $('#zip-go').onclick = () => {
   }
   const baseName = f => f.name.replace(/\.[^.]+$/, '') || '音檔';
   $('#au-file').onchange = async e => {
-    const file = e.target.files[0]; if (!file) return; stop(); au.status('讀取聲音中…');
-    try { const b = await decode(file); fileName = baseName(file); undo = []; zoom = 1; $('#au-edit').style.display = 'block'; $('#au-fx').style.display = 'block'; setPieces([{ n: baseName(file), b }], false); ph.style.display = 'none'; playOff = 0; $('#au-name').textContent = file.name + '（' + fmtSize(file.size) + '，' + f1(dur()) + ' 秒）'; au.status(''); }
-    catch (er) { au.status('讀取失敗：' + (er.message || '格式不支援'), 'err'); }
+    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; stop(); const ps = [];
+    for (const file of fs) { try { au.status('讀取「' + file.name + '」中…（' + (ps.length + 1) + '/' + fs.length + '）'); ps.push({ n: baseName(file), b: await decode(file) }); } catch (er) { au.status('「' + file.name + '」讀取失敗：' + (er.message || '格式不支援'), 'err'); } }
+    if (!ps.length) return; fileName = ps[0].n; undo = []; zoom = 1; $('#au-edit').style.display = 'block'; $('#au-fx').style.display = 'block'; setPieces(ps, false); ph.style.display = 'none'; playOff = 0;
+    $('#au-name').textContent = ps.length > 1 ? '已載入 ' + ps.length + ' 個音檔，依選的順序排好（可用 ↑ ↓ 調整）' : fs[0].name + '（' + fmtSize(fs[0].size) + '，' + f1(dur()) + ' 秒）'; au.status('');
   };
   $('#au-add').onclick = () => { if (buf) $('#au-file2').click(); };
   $('#au-file2').onchange = async e => {
@@ -651,7 +652,7 @@ $('#zip-go').onclick = () => {
     au.run(async f => {
       const o = applyFx(buf); await f.writeFile('aw.wav', wavOf(o));
       const code = await f.exec(['-i', 'aw.wav', '-vn', '-c:a', 'libmp3lame', '-b:a', $('#au-q').value, 'aout.mp3']); if (code !== 0) throw new Error('輸出 MP3 失敗');
-      const data = await f.readFile('aout.mp3'); await cleanup(f, ['aw.wav', 'aout.mp3']); await au.done(data, (pieces.length > 1 ? '拼接音檔' : fileName + '_剪輯') + '.mp3', 'audio/mpeg', true);
+      const data = await f.readFile('aout.mp3'); await cleanup(f, ['aw.wav', 'aout.mp3']); await au.done(data, (new Set(pieces.map(p => p.n)).size > 1 ? '拼接音檔' : fileName + '_剪輯') + '.mp3', 'audio/mpeg', true);
     });
   };
   window.addEventListener('resize', () => { if (buf) layout(); });
