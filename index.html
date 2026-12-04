@@ -551,6 +551,7 @@ html, body, .ip-tools { background-color: var(--bg); }
 #home .tile.c2 i, #home .tile.c5 i { color: #b0c6ff; }
 #home .tile.c3 i, #home .tile.c6 i { color: #cbb3ff; }
 #home .tile.c4 i { color: #f6b5de; }
+#home .tile.c7 i { color: #a8e6cf; }
 
 .top .exp, .transport .play, .tlb.add, #cats-x, .sh-x,
 .ctx .sm.ok, #pj .bigbtn:not(.x), #pj .it button.go,
@@ -748,12 +749,13 @@ html, body, .ip-tools { background-color: var(--bg); }
     <a class="tile c1" href="tools.html#trim"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8 8l12 10M8 16L20 6"/></svg></i>剪裁</a>
     <a class="tile c2" href="tools.html#merge"><i><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 1 0-5.6l2.4-2.4a4 4 0 0 1 5.6 5.6l-1.2 1.2M14 10a4 4 0 0 1 0 5.6L11.6 18a4 4 0 0 1-5.6-5.6l1.2-1.2"/></svg></i>合併</a>
     <a class="tile c3" href="tools.html#mp3"><i><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i>轉MP3</a>
+    <a class="tile c7" href="tools.html#aud"><i><svg viewBox="0 0 24 24"><path d="M3 12h2m3-5v10m4-13v16m4-12v8m3-4h2"/></svg></i>音檔剪輯</a>
     <a class="tile c4" href="tools.html#sub"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M7 11h4M13 11h4M7 15h7"/></svg></i>加字幕</a>
     <a class="tile c5" href="tools.html#zip"><i><svg viewBox="0 0 24 24"><path d="M4 4l6 6M10 4.5V10H4.5M20 20l-6-6M14 19.5V14h5.5"/></svg></i>壓縮</a>
     <button class="tile c6" id="h-chk"><i><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg></i>檢查更新</button>
   </div></div>
   <div id="h-chk-st" style="margin-top:10px;font-size:13px;color:var(--sub);min-height:18px"></div>
-  <div class="hfoot">版本 1126-T（快捷鍵、配樂自動壓低）</div>
+  <div class="hfoot">版本 1126-U（快捷鍵、配樂自動壓低）</div>
   </main>
 </div>
 <div id="qm"><div class="qt"><button id="qm-back" aria-label="上一步">‹</button><b id="qm-title">快速成片</b><span id="qm-step"></span><button id="qm-x" aria-label="關閉">✕</button></div><div class="qdots" id="qm-dots"></div><div class="qb" id="qm-body"></div><div class="qf" id="qm-foot"><button id="qm-next">下一步</button></div></div>
@@ -3474,7 +3476,7 @@ $('#xp-go').onclick = async () => {
 
 
 /* ===== 專案暫存（存在這支手機的瀏覽器裡，可以同時放好幾個專案）===== */
-const VER_NOW = '1126-T';
+const VER_NOW = '1126-U';
 const PJ = { db: null, cur: null, name: '', savedStr: '', stored: new Set() };
 function pjOpen() {
   return new Promise((res, rej) => {
@@ -4049,7 +4051,7 @@ async function libOpen() {
 
 // ===== 自動檢查新版本 =====
 (function () {
-  const VER = '1126-T', upd = document.getElementById('upd');
+  const VER = '1126-U', upd = document.getElementById('upd');
   const reloadNew = () => {
     try { const t = +sessionStorage.getItem('ipsj-rl') || 0; if (Date.now() - t < 60000) return; sessionStorage.setItem('ipsj-rl', String(Date.now())); } catch (e) {}
     location.replace(location.pathname + '?v=' + Date.now());
