@@ -73,6 +73,30 @@ audio{background:none}
 .au-ins{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;border-radius:2px;display:none;z-index:4;pointer-events:none}.au-in.dragging{outline:2px dashed #fff;outline-offset:-2px}
 .au-t{display:flex;justify-content:space-between;font-size:14px;color:var(--text);margin-top:6px}
 .au-fx label{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
+
+.gb-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gb-bar button{border:0;border-radius:10px;background:#eef2ff;color:var(--main-d);font-weight:700;font-size:18px;min-width:44px;height:42px}
+.gb-bar button.pl{background:var(--main);color:#fff;min-width:56px}
+.gb-time{flex:1;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.gb-wave{position:relative;overflow-x:auto;overflow-y:hidden;background:#141719;border-radius:10px;-webkit-overflow-scrolling:touch}
+.gb-in{position:relative;height:150px;touch-action:pan-x}
+#au-ru{display:block;height:24px;background:#1f2326;touch-action:none}
+.gb-track{position:absolute;left:0;right:0;top:24px;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 59px,rgba(255,255,255,.05) 59px 60px)}
+.gb-r{position:absolute;top:8px;bottom:8px;border-radius:7px;overflow:visible;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.gb-r canvas{position:absolute;left:0;top:22px;bottom:0;width:100%;height:calc(100% - 22px);border-radius:0 0 7px 7px;pointer-events:none}
+.gb-r .gb-n{position:absolute;left:8px;top:2px;right:8px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.gb-r.sel{box-shadow:0 0 0 2px #fff;z-index:2;filter:brightness(1.25)}
+.gb-r .gb-h{position:absolute;top:0;bottom:0;width:22px;display:none;touch-action:none;z-index:3}
+.gb-r.sel .gb-h{display:block}
+.gb-h::after{content:"";position:absolute;top:30%;bottom:30%;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.gb-h.l{left:-11px}.gb-h.l::after{left:8px}.gb-h.r{right:-11px}.gb-h.r::after{right:8px}
+.gb-ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffb300;pointer-events:none;z-index:5}
+.gb-ph i{position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #ffb300;border-bottom:0}
+.gb-ins{position:absolute;top:24px;bottom:0;width:4px;margin-left:-2px;background:#fff;border-radius:2px;display:none;z-index:6;pointer-events:none}
+.gb-in.dragging .gb-r{opacity:.85}
+.gb-hint{font-size:13px;color:var(--sub);margin:6px 0 0;text-align:center}
+.au-btns{grid-template-columns:1fr 1fr 1fr}
+.au-btns button{font-size:13px}
 </style>
 <meta name="theme-color" content="#14161f">
 <link rel="stylesheet" href="ip-theme.css">
@@ -156,13 +180,13 @@ audio{background:none}
   </div>
   <div class="card" id="au-edit" style="display:none">
     <h3>② 剪輯</h3>
-    <div class="au-wave" id="au-wave"><div class="au-in" id="au-in"><canvas id="au-cv"></canvas><div class="au-sel" id="au-sel"></div><div class="au-ph" id="au-ph"></div><div class="au-h" id="au-h1"><b>◂</b></div><div class="au-h" id="au-h2"><b>▸</b></div></div></div>
-    <div class="au-t"><span>選取：<b id="au-r">0.0 – 0.0</b> 秒</span><span>總長：<b id="au-d">0.0</b> 秒</span></div>
-    <div class="au-row"><button id="au-zo" aria-label="縮小">🔍－</button><button id="au-zi" aria-label="放大">🔍＋</button><button id="au-play">▶ 試聽</button><button id="au-selall">全選</button></div>
-    <div class="au-row"><button data-n="s-0.1">起點 -0.1</button><button data-n="s+0.1">起點 +0.1</button><button data-n="e-0.1">終點 -0.1</button><button data-n="e+0.1">終點 +0.1</button></div>
-    <div class="au-btns"><button id="au-add">➕ 加入音檔（接在最後）</button><button id="au-cut">✂️ 在播放位置分割</button><button id="au-keep">✂️ 只留選取範圍</button><button id="au-del" class="d">🗑 刪除選取範圍</button><button id="au-sil">🔇 選取範圍變靜音</button><button id="au-undo">↩ 復原</button></div>
-    <div class="au-list" id="au-list"></div><input type="file" id="au-file2" multiple style="display:none">
-    <div class="hint">拖曳橘色把手選範圍（放大後更準）。點一下某一段＝選取那一段；長按一段再左右拖＝調整順序。下方每一段可以前移、後移、刪除，也可以按「加入音檔」把別的歌接上來。</div>
+    <div class="gb-bar"><button id="au-home" aria-label="回到開頭">⏮</button><button id="au-play" class="pl">▶</button><span class="gb-time"><b id="au-tm">0:00.0</b> / <span id="au-d">0:00.0</span></span><button id="au-zo" aria-label="縮小">－</button><button id="au-zi" aria-label="放大">＋</button></div>
+    <div class="gb-wave" id="au-wave"><div class="gb-in" id="au-in"><canvas id="au-ru" height="24"></canvas><div class="gb-track" id="au-track"></div><div class="gb-ins" id="au-ins"></div><div class="gb-ph" id="au-ph"><i></i></div></div></div>
+    <div class="gb-hint" id="au-hint">點一下區塊選取；點上方尺標移動播放線</div>
+    <div class="au-row"><button data-n="-1">⏪ 1秒</button><button data-n="-0.1">◀ 0.1秒</button><button data-n="0.1">0.1秒 ▶</button><button data-n="1">1秒 ⏩</button></div>
+    <div class="au-btns"><button id="au-cut">✂️ 在播放線分割</button><button id="au-dup">⧉ 複製區塊</button><button id="au-del" class="d">🗑 刪除區塊</button><button id="au-sil">🔇 區塊靜音</button><button id="au-add">➕ 加入音檔</button><button id="au-undo">↩ 復原</button></div>
+    <input type="file" id="au-file2" multiple style="display:none">
+    <div class="hint">就像 GarageBand：點區塊選取 → 拉兩端的白色把手裁切；長按區塊左右拖＝換順序；把播放線移到要切的地方，按「在播放線分割」。</div>
   </div>
   <div class="card au-fx" id="au-fx" style="display:none">
     <h3>③ 音量與淡入淡出</h3>
@@ -544,101 +568,108 @@ $('#zip-go').onclick = () => {
   });
 };
 
-/* ---------- ⑤ 音檔剪輯：多個音檔拼接，每段可裁切、分割、排序，輸出 MP3 ---------- */
+/* ---------- ⑤ 音檔剪輯：像 GarageBand 的單軌編輯（區塊、播放線、拉把手裁切、分割、複製、換順序）---------- */
 (() => {
   const au = makeRunner('#p-aud');
-  const AC = window.AudioContext || window.webkitAudioContext; let ctx = null, buf = null, pieces = [], undo = [], fileName = '音檔', src = null, zoom = 1, sel = [0, 0], playOff = 0, raf = 0, fxBuf = null;
-  const cv = $('#au-cv'), inn = $('#au-in'), wave = $('#au-wave'), h1 = $('#au-h1'), h2 = $('#au-h2'), selEl = $('#au-sel'), ph = $('#au-ph');
-  const dur = () => buf ? buf.length / buf.sampleRate : 0, f1 = n => n.toFixed(1), f2 = n => n.toFixed(2);
-  const getCtx = () => (ctx = ctx || new AC());
-  const mk = (nc, n) => getCtx().createBuffer(nc, Math.max(1, n), getCtx().sampleRate);
-  function copyBuf(b) { const o = mk(b.numberOfChannels, b.length); for (let c = 0; c < b.numberOfChannels; c++) o.getChannelData(c).set(b.getChannelData(c)); return o; }
-  function sliceBuf(b, a, z) { const o = mk(b.numberOfChannels, z - a); for (let c = 0; c < b.numberOfChannels; c++) o.getChannelData(c).set(b.getChannelData(c).subarray(a, z)); return o; }
-  function concat(ps) {   // 全部接成一條（單聲道會複製成雙聲道）
-    const nc = Math.max(...ps.map(p => p.b.numberOfChannels)), n = ps.reduce((s, p) => s + p.b.length, 0), o = mk(nc, n); let at = 0;
-    for (const p of ps) { for (let c = 0; c < nc; c++) o.getChannelData(c).set(p.b.getChannelData(Math.min(c, p.b.numberOfChannels - 1)), at); at += p.b.length; } return o;
-  }
-  const sr = () => getCtx().sampleRate, idx = t => Math.round(t * sr()), lenOf = p => p.b.length / sr();
+  const AC = window.AudioContext || window.webkitAudioContext; let ctx = null, buf = null, pieces = [], undo = [], fileName = '音檔', src = null, pps = 40, selI = -1, ph = 0, raf = 0, fxBuf = null, nColor = 0;
+  const wave = $('#au-wave'), inn = $('#au-in'), ru = $('#au-ru'), track = $('#au-track'), phEl = $('#au-ph'), insEl = $('#au-ins');
+  const COL = ['#2f8cff', '#b45bd6', '#27b58f', '#e08a2b', '#d9566f', '#6c7cff'];
+  const getCtx = () => (ctx = ctx || new AC()), sr = () => getCtx().sampleRate;
+  const mk = (nc, n) => getCtx().createBuffer(nc, Math.max(1, n), sr());
+  const lenS = p => p.z - p.a, lenOf = p => (p.z - p.a) / sr(), dur = () => pieces.reduce((s, p) => s + lenOf(p), 0);
+  const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
   function bounds() { const r = []; let t = 0; for (const p of pieces) { r.push([t, t + lenOf(p)]); t += lenOf(p); } return r; }
-  function splitAt(ps, t) {   // 在時間 t 把片段切成兩段
-    const r = []; let at = 0; for (const p of ps) { const L = p.b.length / sr(), a = at, z = at + L, i = idx(t - a); if (t > a + 0.005 && t < z - 0.005 && i > 0 && i < p.b.length) { r.push({ n: p.n, b: sliceBuf(p.b, 0, i) }, { n: p.n, b: sliceBuf(p.b, i, p.b.length) }); } else r.push(p); at = z; } return r;
+  function concat(ps) {
+    const nc = Math.max(...ps.map(p => p.b.numberOfChannels)), n = ps.reduce((s, p) => s + lenS(p), 0), o = mk(nc, n); let at = 0;
+    for (const p of ps) { for (let c = 0; c < nc; c++) o.getChannelData(c).set(p.b.getChannelData(Math.min(c, p.b.numberOfChannels - 1)).subarray(p.a, p.z), at); at += lenS(p); } return o;
   }
-  function range(ps, a, z) { const bs = []; let at = 0; ps.forEach((p, i) => { const L = p.b.length / sr(); bs.push([at, at + L, i]); at += L; }); return bs.filter(x => x[0] >= a - 0.004 && x[1] <= z + 0.004); }
-  function setPieces(ps, push, keepSel) { if (push) { undo.push(pieces); if (undo.length > 20) undo.shift(); } pieces = ps; buf = ps.length ? concat(ps) : null; fxBuf = null; stop(); if (!keepSel) sel = [0, dur()]; layout(); list(); }
-  function layout() {
-    const w = Math.max(wave.clientWidth - 26, 180) * zoom; inn.style.width = w + 'px'; const dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = Math.round(w * dpr); cv.height = Math.round(120 * dpr); const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
-    if (!buf) return; const ch = buf.getChannelData(0), n = buf.length, step = n / cv.width, bs = bounds(), tot = dur(), W = cv.width, BG = ['#243a7a', '#5a2f6e', '#1f5a52', '#6a4a1e'], FG = ['#8fb0ff', '#ffa8e8', '#7ff0d0', '#ffd27a'], gap = Math.round(3 * dpr);
-    bs.forEach((r, k) => { const x0 = Math.round(r[0] / tot * W), x1 = Math.round(r[1] / tot * W); g.fillStyle = BG[k % 4]; g.fillRect(x0 + (k ? gap : 0), 0, x1 - x0 - (k ? gap : 0), cv.height); });
-    for (let x = 0; x < W; x++) { const tt = x / W * tot; let k = 0; while (k < bs.length - 1 && tt >= bs[k][1]) k++; if (k && x < Math.round(bs[k][0] / tot * W) + gap) continue; g.fillStyle = FG[k % 4]; let lo = 1, hi = -1; const a = Math.floor(x * step), b = Math.min(n, Math.floor((x + 1) * step) + 1), kk = Math.max(1, Math.floor((b - a) / 40)); for (let i = a; i < b; i += kk) { const v = ch[i]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi < lo) { lo = hi = 0; } const y1 = (1 - hi) * 60 * dpr, y2 = (1 - lo) * 60 * dpr; g.fillRect(x, y1, 1, Math.max(1, y2 - y1)); }
-    { const cw = inn.clientWidth || w, steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300], st = steps.find(s => s / tot * cw >= 56) || 600; g.font = (11 * dpr) + 'px sans-serif'; g.textBaseline = 'bottom'; g.fillStyle = 'rgba(255,255,255,.75)'; g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1;
-      for (let s = 0; s <= tot; s += st) { const x = Math.round(s / tot * W) + 0.5; g.beginPath(); g.moveTo(x, cv.height - 9 * dpr); g.lineTo(x, cv.height); g.stroke(); const m = Math.floor(s / 60), ss = Math.round(s % 60 * 10) / 10; g.fillText(m ? m + ':' + String(ss).padStart(2, '0') : ss + 's', x + 3 * dpr, cv.height - 9 * dpr); } }
-    marks();
+  function copyBuf(b) { const o = mk(b.numberOfChannels, b.length); for (let c = 0; c < b.numberOfChannels; c++) o.getChannelData(c).set(b.getChannelData(c)); return o; }
+  function setPieces(ps, push, keepSel) { if (push) { undo.push({ ps: pieces, sel: selI }); if (undo.length > 30) undo.shift(); } pieces = ps; buf = ps.length ? concat(ps) : null; fxBuf = null; stop(); if (!keepSel) selI = -1; ph = Math.min(ph, dur()); render(); }
+  const trackW = () => dur() * pps + 70;
+  function render() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(trackW(), wave.clientWidth); inn.style.width = W + 'px';
+    // 尺標
+    ru.style.width = W + 'px'; ru.width = Math.round(W * dpr); ru.height = Math.round(24 * dpr); const g = ru.getContext('2d'); g.clearRect(0, 0, ru.width, ru.height); g.font = (11 * dpr) + 'px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.8)'; g.strokeStyle = 'rgba(255,255,255,.4)';
+    const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300], st = steps.find(s => s * pps >= 54) || 600, sub = st / 5;
+    for (let s = 0; s <= (W - 10) / pps + 0.001; s += sub) { const x = Math.round(s * pps * dpr) + 0.5, major = Math.abs(s / st - Math.round(s / st)) < 0.001; g.beginPath(); g.moveTo(x, ru.height - (major ? 10 : 5) * dpr); g.lineTo(x, ru.height); g.stroke(); if (major) { const m = Math.floor(s / 60); g.fillText(m ? m + ':' + String(Math.round(s % 60)).padStart(2, '0') : (Math.round(s * 10) / 10) + 's', x + 3 * dpr, 9 * dpr); } }
+    // 區塊
+    track.innerHTML = ''; const bs = bounds();
+    pieces.forEach((p, i) => {
+      const el = document.createElement('div'); el.className = 'gb-r' + (i === selI ? ' sel' : ''); el.dataset.i = i; el.style.left = bs[i][0] * pps + 'px'; el.style.width = Math.max(4, lenOf(p) * pps - 2) + 'px'; el.style.background = COL[p.c % COL.length];
+      el.innerHTML = '<span class="gb-n">' + (p.mute ? '🔇 ' : '') + p.n.replace(/</g, '&lt;') + '</span><canvas></canvas><i class="gb-h l"></i><i class="gb-h r"></i>'; track.appendChild(el); drawWave(el.querySelector('canvas'), p, dpr);
+    });
+    $('#au-d').textContent = fmt(dur()); $('#au-undo').disabled = !undo.length; const has = selI >= 0; ['au-dup', 'au-del', 'au-sil'].forEach(id => $('#' + id).disabled = !has);
+    $('#au-hint').textContent = has ? '已選取區塊：拉兩端的白色把手裁切，或用下方按鈕' : '點一下區塊選取；點上方尺標移動播放線';
+    movePh();
   }
-  const px = t => t / dur() * inn.clientWidth;
-  function marks() {
-    if (!buf) return; const a = px(sel[0]), b = px(sel[1]);
-    h1.style.left = a + 'px'; h2.style.left = b + 'px'; selEl.style.left = a + 'px'; selEl.style.width = Math.max(0, b - a) + 'px';
-    $('#au-r').textContent = f2(sel[0]) + ' – ' + f2(sel[1]); $('#au-d').textContent = f1(dur());
-    const whole = sel[0] <= 0.001 && sel[1] >= dur() - 0.001; $('#au-keep').disabled = whole; $('#au-undo').disabled = !undo.length;
-    inn.querySelectorAll('.au-bd').forEach(e => e.remove()); if (pieces.length > 1) bounds().forEach((b, i) => { const d = document.createElement('div'); d.className = 'au-bd'; d.style.left = px(b[0]) + 'px'; d.textContent = i + 1; inn.appendChild(d); });
-    $$('#au-list .au-p').forEach((e, i) => { const bd = bounds()[i]; e.classList.toggle('on', !!bd && Math.abs(bd[0] - sel[0]) < 0.01 && Math.abs(bd[1] - sel[1]) < 0.01); });
+  function drawWave(cv, p, dpr) {
+    const w = Math.min(8000, Math.max(2, Math.round(lenOf(p) * pps * dpr))), h = 90; cv.width = w; cv.height = h; const g = cv.getContext('2d'), ch = p.b.getChannelData(0), n = lenS(p), step = n / w; g.fillStyle = 'rgba(255,255,255,.85)';
+    for (let x = 0; x < w; x++) { let lo = 1, hi = -1; const a = p.a + Math.floor(x * step), b = Math.min(p.z, p.a + Math.floor((x + 1) * step) + 1), k = Math.max(1, Math.floor((b - a) / 30)); for (let i = a; i < b; i += k) { const v = ch[i]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi < lo) { lo = hi = 0; } if (p.mute) { lo = hi = 0; } const y1 = (1 - hi) * h / 2, y2 = (1 - lo) * h / 2; g.fillRect(x, y1, 1, Math.max(1, y2 - y1)); }
   }
-  function list() {
-    const L = $('#au-list'), bs = bounds(); L.innerHTML = pieces.map((p, i) => `<div class="au-p" data-i="${i}"><span>${i + 1}. ${p.n.replace(/</g, '&lt;')}（${f1(lenOf(p))} 秒）</span><button data-a="up"${i ? '' : ' disabled'}>↑</button><button data-a="dn"${i < pieces.length - 1 ? '' : ' disabled'}>↓</button><button data-a="rm"${pieces.length > 1 ? '' : ' disabled'}>✕</button></div>`).join('');
-    L.querySelectorAll('.au-p').forEach(row => { const i = +row.dataset.i; row.onclick = e => { const bt = e.target.closest('button'); if (!bt) { sel = [bs[i][0], bs[i][1]]; marks(); return; } if (bt.disabled) return;
-      const a = bt.dataset.a, ps = pieces.slice(); if (a === 'up') [ps[i - 1], ps[i]] = [ps[i], ps[i - 1]]; else if (a === 'dn') [ps[i + 1], ps[i]] = [ps[i], ps[i + 1]]; else ps.splice(i, 1); setPieces(ps, true); }; });
-    marks();
-  }
-  function fixSel() { const d = dur(); sel[0] = Math.max(0, Math.min(sel[0], d)); sel[1] = Math.max(0, Math.min(sel[1], d)); if (sel[0] > sel[1]) sel = [sel[1], sel[0]]; marks(); }
-  [[h1, 0], [h2, 1]].forEach(([h, k]) => {
-    h.addEventListener('pointerdown', e => { e.preventDefault(); h.setPointerCapture(e.pointerId); const mv = ev => { const r = inn.getBoundingClientRect(), t = (ev.clientX - r.left) / r.width * dur(); sel[k] = t; if (sel[0] > sel[1]) { if (k === 0) sel[0] = sel[1]; else sel[1] = sel[0]; } fixSel(); }; const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); }; h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
+  function movePh() { phEl.style.left = ph * pps + 'px'; $('#au-tm').textContent = fmt(ph); }
+  // 尺標：點／拖＝移動播放線
+  const tFromX = e => Math.max(0, Math.min(dur(), (e.clientX - inn.getBoundingClientRect().left) / pps));
+  ru.addEventListener('pointerdown', e => { if (!buf) return; e.preventDefault(); ru.setPointerCapture(e.pointerId); const was = !!src; if (was) stop(); ph = tFromX(e); movePh(); const mv = ev => { ph = tFromX(ev); movePh(); }; const up = () => { ru.removeEventListener('pointermove', mv); ru.removeEventListener('pointerup', up); ru.removeEventListener('pointercancel', up); if (was) play(); }; ru.addEventListener('pointermove', mv); ru.addEventListener('pointerup', up); ru.addEventListener('pointercancel', up); });
+  // 區塊：點一下選取；長按左右拖＝換順序；兩端把手＝裁切
+  let dg = null;
+  track.addEventListener('pointerdown', e => {
+    if (!buf) return; const h = e.target.closest('.gb-h'), r = e.target.closest('.gb-r');
+    if (h && r) { e.preventDefault(); e.stopPropagation(); trimStart(e, h, r); return; }
+    if (!r) { selI = -1; ph = tFromX(e); render(); return; }
+    const i = +r.dataset.i; dg = { id: e.pointerId, x0: e.clientX, y0: e.clientY, i, t: tFromX(e), live: false, to: -1 };
+    dg.tm = setTimeout(() => { if (!dg || pieces.length < 2) return; dg.live = true; try { track.setPointerCapture(dg.id); } catch (er) {} selI = i; render(); inn.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(15); }, 380);
   });
-  // 點一下：選那一段並設定播放位置；長按一段再左右拖：調整順序（像剪影片）
-  let dg = null; const ins = document.createElement('div'); ins.className = 'au-ins'; inn.appendChild(ins);
-  const tAt = e => { const r = inn.getBoundingClientRect(); return Math.max(0, Math.min(dur(), (e.clientX - r.left) / r.width * dur())); };
-  const pieceAt = t => { const bs = bounds(); let k = bs.findIndex(r => t >= r[0] && t < r[1]); return k < 0 ? bs.length - 1 : k; };
-  cv.addEventListener('pointerdown', e => {
-    if (!buf) return; dg = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t: tAt(e), k: pieceAt(tAt(e)), live: false, to: -1 };
-    dg.tm = setTimeout(() => { if (!dg || pieces.length < 2) return; dg.live = true; try { cv.setPointerCapture(dg.id); } catch (er) {} const r = bounds()[dg.k]; sel = [r[0], r[1]]; marks(); inn.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(15); }, 380);
-  });
-  cv.addEventListener('pointermove', e => {
+  track.addEventListener('pointermove', e => {
     if (!dg) return; if (!dg.live) { if (Math.abs(e.clientX - dg.x0) > 8 || Math.abs(e.clientY - dg.y0) > 8) { clearTimeout(dg.tm); dg.moved = true; } return; }
-    const t = tAt(e), bs = bounds(); let to = bs.findIndex(r => t < (r[0] + r[1]) / 2); if (to < 0) to = bs.length; dg.to = to; ins.style.left = px(to >= bs.length ? bs[bs.length - 1][1] : bs[to][0]) + 'px'; ins.style.display = 'block';
-    const x = e.clientX, rc = wave.getBoundingClientRect(); if (x > rc.right - 30) wave.scrollLeft += 12; else if (x < rc.left + 30) wave.scrollLeft -= 12;
+    const t = tFromX(e), bs = bounds(); let to = bs.findIndex(r => t < (r[0] + r[1]) / 2); if (to < 0) to = bs.length; dg.to = to; insEl.style.left = (to >= bs.length ? bs[bs.length - 1][1] : bs[to][0]) * pps + 'px'; insEl.style.display = 'block';
+    const rc = wave.getBoundingClientRect(); if (e.clientX > rc.right - 30) wave.scrollLeft += 12; else if (e.clientX < rc.left + 30) wave.scrollLeft -= 12;
   });
   const endDrag = e => {
-    if (!dg) return; const d = dg; dg = null; clearTimeout(d.tm); ins.style.display = 'none'; inn.classList.remove('dragging');
-    if (d.live) { if (d.to >= 0 && d.to !== d.k && d.to !== d.k + 1) { const ps = pieces.slice(), [m] = ps.splice(d.k, 1); ps.splice(d.to > d.k ? d.to - 1 : d.to, 0, m); setPieces(ps, true); } return; }
-    if (d.moved || e.type === 'pointercancel') return;
-    playOff = d.t; const r = bounds()[d.k]; if (pieces.length > 1 || true) { sel = [r[0], r[1]]; marks(); } if (src) play(playOff); else showPh(playOff);
+    if (!dg) return; const d = dg; dg = null; clearTimeout(d.tm); insEl.style.display = 'none'; inn.classList.remove('dragging');
+    if (d.live) { if (d.to >= 0 && d.to !== d.i && d.to !== d.i + 1) { const ps = pieces.slice(), [m] = ps.splice(d.i, 1), at = d.to > d.i ? d.to - 1 : d.to; ps.splice(at, 0, m); selI = at; setPieces(ps, true, true); } return; }
+    if (d.moved || e.type === 'pointercancel') return; selI = d.i; ph = d.t; render();
   };
-  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-  wave.addEventListener('touchmove', e => { if (dg && dg.live && e.cancelable) e.preventDefault(); }, { passive: false });
-  function showPh(t) { ph.style.left = px(t) + 'px'; ph.style.display = 'block'; }
+  track.addEventListener('pointerup', endDrag); track.addEventListener('pointercancel', endDrag);
+  wave.addEventListener('touchmove', e => { if ((dg && dg.live) || trimming) if (e.cancelable) e.preventDefault(); }, { passive: false });
+  let trimming = false;
+  function trimStart(e, h, r) {
+    const i = +r.dataset.i, p = pieces[i], left = h.classList.contains('l'), st = bounds()[i][0]; trimming = true; h.setPointerCapture(e.pointerId); const maxR = (p.b.length - p.a) / sr(), maxL = p.a / sr(); let nl = lenOf(p), ns = 0;
+    const mv = ev => { const t = (ev.clientX - inn.getBoundingClientRect().left) / pps;
+      if (left) { ns = Math.max(-maxL, Math.min(lenOf(p) - 0.1, t - st)); r.style.left = (st + ns) * pps + 'px'; r.style.width = Math.max(4, (lenOf(p) - ns) * pps - 2) + 'px'; }
+      else { nl = Math.max(0.1, Math.min(maxR, t - st)); r.style.width = Math.max(4, nl * pps - 2) + 'px'; } };
+    const up = () => { trimming = false; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+      const q = { ...p }; if (left) q.a = Math.max(0, Math.min(q.z - Math.round(0.1 * sr()), p.a + Math.round(ns * sr()))); else q.z = Math.min(p.b.length, p.a + Math.round(nl * sr()));
+      if (q.a === p.a && q.z === p.z) { render(); return; } const ps = pieces.slice(); ps[i] = q; selI = i; setPieces(ps, true, true); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  }
+  // 播放
   const fxVals = () => ({ v: +$('#au-vol').value / 100, fi: +$('#au-fi').value, fo: +$('#au-fo').value });
   function applyFx(b) {
     const { v, fi, fo } = fxVals(), o = copyBuf(b), n = o.length, r = o.sampleRate, nfi = Math.min(n, Math.round(fi * r)), nfo = Math.min(n, Math.round(fo * r));
     for (let c = 0; c < o.numberOfChannels; c++) { const d = o.getChannelData(c); for (let i = 0; i < n; i++) { let g = v; if (i < nfi) g *= i / nfi; if (i >= n - nfo) g *= (n - 1 - i) / nfo; d[i] = Math.max(-1, Math.min(1, d[i] * g)); } }
     return o;
   }
-  function stop() { if (src) { try { src.onended = null; src.stop(); } catch (e) {} src = null; } cancelAnimationFrame(raf); $('#au-play').textContent = '▶ 試聽'; }
-  function play(from) {
-    if (!buf) return; stop(); const c = getCtx(); if (c.state === 'suspended') c.resume();
-    const hasSel = !(sel[0] <= 0.001 && sel[1] >= dur() - 0.001), a = from != null ? from : (hasSel ? sel[0] : 0), z = hasSel && from == null ? sel[1] : dur();
-    fxBuf = fxBuf || applyFx(buf); src = c.createBufferSource(); src.buffer = fxBuf; src.connect(c.destination); const t0 = c.currentTime; src.start(0, a, Math.max(0.05, z - a)); $('#au-play').textContent = '⏸ 停止';
-    src.onended = () => { stop(); showPh(z); };
-    const tick = () => { if (!src) return; const t = a + (c.currentTime - t0); showPh(t); const x = px(t); if (x > wave.scrollLeft + wave.clientWidth - 30 || x < wave.scrollLeft) wave.scrollLeft = Math.max(0, x - 40); raf = requestAnimationFrame(tick); }; tick();
+  function stop() { if (src) { try { src.onended = null; src.stop(); } catch (e) {} src = null; } cancelAnimationFrame(raf); $('#au-play').textContent = '▶'; }
+  function play() {
+    if (!buf) return; stop(); const c = getCtx(); if (c.state === 'suspended') c.resume(); if (ph >= dur() - 0.05) ph = 0;
+    const a = ph; fxBuf = fxBuf || applyFx(buf); src = c.createBufferSource(); src.buffer = fxBuf; src.connect(c.destination); const t0 = c.currentTime; src.start(0, a); $('#au-play').textContent = '⏸';
+    src.onended = () => { stop(); ph = dur(); movePh(); };
+    const tick = () => { if (!src) return; ph = Math.min(dur(), a + (c.currentTime - t0)); movePh(); const x = ph * pps; if (x > wave.scrollLeft + wave.clientWidth - 40 || x < wave.scrollLeft) wave.scrollLeft = Math.max(0, x - 60); raf = requestAnimationFrame(tick); }; tick();
   }
   $('#au-play').onclick = () => { if (src) stop(); else play(); };
-  $('#au-selall').onclick = () => { sel = [0, dur()]; marks(); };
-  $('#au-zi').onclick = () => { zoom = Math.min(40, zoom * 2); layout(); }; $('#au-zo').onclick = () => { zoom = Math.max(1, zoom / 2); layout(); };
-  $$('#p-aud [data-n]').forEach(b => b.onclick = () => { const k = b.dataset.n[0] === 's' ? 0 : 1, d = parseFloat(b.dataset.n.slice(1)); sel[k] += d; if (sel[0] > sel[1]) { if (k === 0) sel[0] = sel[1]; else sel[1] = sel[0]; } fixSel(); });
-  $('#au-cut').onclick = () => { if (!buf) return; const t = playOff > 0.01 && playOff < dur() - 0.01 ? playOff : sel[0]; if (t < 0.01 || t > dur() - 0.01) return au.status('請先點一下波形，選要分割的位置', 'err'); const ps = splitAt(pieces, t); if (ps.length === pieces.length) return au.status('這裡已經是分段的位置了', 'err'); au.status(''); setPieces(ps, true, true); };
-  $('#au-keep').onclick = () => { if (sel[1] - sel[0] < 0.01) return au.status('選取範圍太短', 'err'); let ps = splitAt(splitAt(pieces, sel[0]), sel[1]); const keep = range(ps, sel[0], sel[1]).map(x => ps[x[2]]); if (!keep.length) return au.status('選取範圍太短', 'err'); setPieces(keep, true); };
-  $('#au-del').onclick = () => { if (sel[1] - sel[0] < 0.01) return au.status('請先拖曳把手選一段要刪除的範圍', 'err'); let ps = splitAt(splitAt(pieces, sel[0]), sel[1]); const del = new Set(range(ps, sel[0], sel[1]).map(x => x[2])); const rest = ps.filter((_, i) => !del.has(i)); if (!rest.length) return au.status('不能把整段都刪掉', 'err'); setPieces(rest, true); };
-  $('#au-sil').onclick = () => { if (sel[1] - sel[0] < 0.01) return au.status('請先選一段要變靜音的範圍', 'err'); let ps = splitAt(splitAt(pieces, sel[0]), sel[1]); const s = new Set(range(ps, sel[0], sel[1]).map(x => x[2])); const k = sel.slice(); setPieces(ps.map((p, i) => { if (!s.has(i)) return p; const o = copyBuf(p.b); for (let c = 0; c < o.numberOfChannels; c++) o.getChannelData(c).fill(0); return { n: p.n, b: o }; }), true, true); sel = k; marks(); };
-  $('#au-undo').onclick = () => { if (!undo.length) return; pieces = undo.pop(); buf = concat(pieces); fxBuf = null; stop(); sel = [0, dur()]; layout(); list(); };
+  $('#au-home').onclick = () => { const was = !!src; stop(); ph = 0; wave.scrollLeft = 0; movePh(); if (was) play(); };
+  $('#au-zi').onclick = () => { pps = Math.min(600, pps * 1.6); render(); keepPh(); }; $('#au-zo').onclick = () => { pps = Math.max(3, pps / 1.6); render(); keepPh(); };
+  const keepPh = () => { const x = ph * pps; wave.scrollLeft = Math.max(0, x - wave.clientWidth / 2); };
+  $$('#p-aud [data-n]').forEach(b => b.onclick = () => { const was = !!src; stop(); ph = Math.max(0, Math.min(dur(), ph + parseFloat(b.dataset.n))); movePh(); const x = ph * pps; if (x < wave.scrollLeft || x > wave.scrollLeft + wave.clientWidth - 20) wave.scrollLeft = Math.max(0, x - wave.clientWidth / 2); if (was) play(); });
+  // 編輯動作
+  $('#au-cut').onclick = () => {
+    if (!buf) return; const bs = bounds(); const i = bs.findIndex(r => ph > r[0] + 0.02 && ph < r[1] - 0.02); if (i < 0) return au.status('請先把播放線移到區塊中間（點上方尺標），再按分割', 'err');
+    const p = pieces[i], k = p.a + Math.round((ph - bs[i][0]) * sr()), ps = pieces.slice(); ps.splice(i, 1, { ...p, z: k }, { ...p, a: k }); au.status(''); selI = i; setPieces(ps, true, true);
+  };
+  $('#au-dup').onclick = () => { if (selI < 0) return; const ps = pieces.slice(); ps.splice(selI + 1, 0, { ...pieces[selI] }); selI = selI + 1; setPieces(ps, true, true); };
+  $('#au-del').onclick = () => { if (selI < 0) return; if (pieces.length < 2) return au.status('只剩一個區塊，不能全部刪掉', 'err'); const ps = pieces.slice(); ps.splice(selI, 1); setPieces(ps, true); };
+  $('#au-sil').onclick = () => { if (selI < 0) return; const p = pieces[selI], n = lenS(p), z = mk(p.b.numberOfChannels, n), ps = pieces.slice(); ps[selI] = { n: p.n, c: p.c, mute: true, b: z, a: 0, z: n }; setPieces(ps, true, true); };
+  $('#au-undo').onclick = () => { if (!undo.length) return; const u = undo.pop(); pieces = u.ps; selI = u.sel < pieces.length ? u.sel : -1; buf = pieces.length ? concat(pieces) : null; fxBuf = null; stop(); ph = Math.min(ph, dur()); render(); };
   const fxUi = () => { fxBuf = null; $('#au-vv').textContent = $('#au-vol').value + '%'; $('#au-fiv').textContent = $('#au-fi').value + ' 秒'; $('#au-fov').textContent = $('#au-fo').value + ' 秒'; };
   ['#au-vol', '#au-fi', '#au-fo'].forEach(s => $(s).addEventListener('input', fxUi));
   $('#au-norm').onclick = () => { if (!buf) return; let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 3) { const v = Math.abs(d[i]); if (v > pk) pk = v; } } if (pk < 0.001) return au.status('這段幾乎沒有聲音', 'err'); $('#au-vol').value = Math.max(20, Math.min(300, Math.floor(0.95 / pk * 100 / 5) * 5)); fxUi(); au.status('已調成適合的音量（把最大聲的地方調到接近滿格）'); };
@@ -652,17 +683,16 @@ $('#zip-go').onclick = () => {
     }
   }
   const baseName = f => f.name.replace(/\.[^.]+$/, '') || '音檔';
+  async function loadFiles(fs) { const out = []; for (const file of fs) { try { au.status('讀取「' + file.name + '」中…（' + (out.length + 1) + '/' + fs.length + '）'); const b = await decode(file); out.push({ n: baseName(file), c: nColor++, b, a: 0, z: b.length }); } catch (er) { au.status('「' + file.name + '」讀取失敗：' + (er.message || '格式不支援'), 'err'); } } return out; }
   $('#au-file').onchange = async e => {
-    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; stop(); const ps = [];
-    for (const file of fs) { try { au.status('讀取「' + file.name + '」中…（' + (ps.length + 1) + '/' + fs.length + '）'); ps.push({ n: baseName(file), b: await decode(file) }); } catch (er) { au.status('「' + file.name + '」讀取失敗：' + (er.message || '格式不支援'), 'err'); } }
-    if (!ps.length) return; fileName = ps[0].n; undo = []; zoom = 1; $('#au-edit').style.display = 'block'; $('#au-fx').style.display = 'block'; setPieces(ps, false); ph.style.display = 'none'; playOff = 0;
-    $('#au-name').textContent = ps.length > 1 ? '已載入 ' + ps.length + ' 個音檔，依選的順序排好（可用 ↑ ↓ 調整）' : fs[0].name + '（' + fmtSize(fs[0].size) + '，' + f1(dur()) + ' 秒）'; au.status('');
+    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; stop(); nColor = 0; const ps = await loadFiles(fs); if (!ps.length) return;
+    fileName = ps[0].n; undo = []; ph = 0; selI = -1; $('#au-edit').style.display = 'block'; $('#au-fx').style.display = 'block'; const d = ps.reduce((s, p) => s + lenOf(p), 0); pps = Math.max(6, Math.min(120, (wave.clientWidth - 90) / Math.max(d, 4))); setPieces(ps, false); wave.scrollLeft = 0;
+    $('#au-name').textContent = ps.length > 1 ? '已載入 ' + ps.length + ' 個音檔，依選的順序排好' : fs[0].name + '（' + fmtSize(fs[0].size) + '）'; if (!ps.length) return; au.status('');
   };
   $('#au-add').onclick = () => { if (buf) $('#au-file2').click(); };
   $('#au-file2').onchange = async e => {
-    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length || !buf) return; stop(); const add = [];
-    for (const file of fs) { try { au.status('讀取「' + file.name + '」中…'); add.push({ n: baseName(file), b: await decode(file) }); } catch (er) { au.status('「' + file.name + '」讀取失敗：' + (er.message || '格式不支援'), 'err'); } }
-    if (add.length) { setPieces(pieces.concat(add), true); au.status('已加入 ' + add.length + ' 個音檔，接在最後面。可以用 ↑ ↓ 調順序'); }
+    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length || !buf) return; stop(); const add = await loadFiles(fs);
+    if (add.length) { setPieces(pieces.concat(add), true); au.status('已加入 ' + add.length + ' 個音檔，接在最後面'); wave.scrollLeft = wave.scrollWidth; }
   };
   function wavOf(b) {
     const nc = Math.min(2, b.numberOfChannels), n = b.length, r = b.sampleRate, out = new DataView(new ArrayBuffer(44 + n * nc * 2)), w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
@@ -679,8 +709,8 @@ $('#zip-go').onclick = () => {
       const data = await f.readFile('aout.mp3'); await cleanup(f, ['aw.wav', 'aout.mp3']); await au.done(data, (new Set(pieces.map(p => p.n)).size > 1 ? '拼接音檔' : fileName + '_剪輯') + '.mp3', 'audio/mpeg', true);
     });
   };
-  window.addEventListener('resize', () => { if (buf) layout(); });
-  $$('.tab').forEach(b => { if (b.dataset.t === 'aud') b.addEventListener('click', () => setTimeout(() => { if (buf) layout(); }, 50)); });
+  window.addEventListener('resize', () => { if (buf) render(); });
+  $$('.tab').forEach(b => { if (b.dataset.t === 'aud') b.addEventListener('click', () => setTimeout(() => { if (buf) render(); }, 50)); });
 })();
 </script>
 </body>
