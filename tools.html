@@ -74,29 +74,42 @@ audio{background:none}
 .au-t{display:flex;justify-content:space-between;font-size:14px;color:var(--text);margin-top:6px}
 .au-fx label{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
 
-.gb-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.gb-bar button{border:0;border-radius:10px;background:#eef2ff;color:var(--main-d);font-weight:700;font-size:18px;min-width:44px;height:42px}
-.gb-bar button.pl{background:var(--main);color:#fff;min-width:56px}
-.gb-time{flex:1;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
-.gb-wave{position:relative;overflow-x:auto;overflow-y:hidden;background:#141719;border-radius:10px;-webkit-overflow-scrolling:touch}
-.gb-in{position:relative;height:150px;touch-action:pan-x}
-#au-ru{display:block;height:24px;background:#1f2326;touch-action:none}
-.gb-track{position:absolute;left:0;right:0;top:24px;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 59px,rgba(255,255,255,.05) 59px 60px)}
-.gb-r{position:absolute;top:8px;bottom:8px;border-radius:7px;overflow:visible;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.gb-r canvas{position:absolute;left:0;top:22px;bottom:0;width:100%;height:calc(100% - 22px);border-radius:0 0 7px 7px;pointer-events:none}
-.gb-r .gb-n{position:absolute;left:8px;top:2px;right:8px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.gb-r.sel{box-shadow:0 0 0 2px #fff;z-index:2;filter:brightness(1.25)}
-.gb-r .gb-h{position:absolute;top:0;bottom:0;width:22px;display:none;touch-action:none;z-index:3}
+.gb-bar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.gb-bar button{border:0;border-radius:10px;background:#eef2ff;color:var(--main-d);font-weight:700;font-size:17px;min-width:42px;height:42px}
+.gb-bar button.pl{background:var(--main);color:#fff;min-width:54px}
+.gb-time{flex:1;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.2}
+.gb-wave{position:relative;overflow:auto;max-height:340px;background:#141719;border-radius:10px;-webkit-overflow-scrolling:touch}
+.gb-in{position:relative;touch-action:pan-x pan-y}
+.gb-rulerrow{position:sticky;top:0;z-index:8;display:flex;height:24px;background:#1f2326}
+.gb-corner{position:sticky;left:0;width:64px;flex:0 0 64px;background:#1f2326;z-index:9;display:flex;align-items:center;justify-content:center;color:#9aa;font-size:11px}
+#au-ru{display:block;height:24px;touch-action:none}
+.gb-row{display:flex;height:76px;border-top:1px solid rgba(255,255,255,.08)}
+.gb-hd{position:sticky;left:0;z-index:7;flex:0 0 64px;width:64px;background:#23282c;color:#dfe6ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700}
+.gb-row.cur .gb-hd{background:#2f4a8a}
+.gb-hd .ms{display:flex;gap:4px}
+.gb-hd button{width:26px;height:24px;border:0;border-radius:6px;background:#3a4147;color:#cfd8dc;font-size:12px;font-weight:700;padding:0}
+.gb-hd button.on.m{background:#e5484d;color:#fff}.gb-hd button.on.s{background:#f5b301;color:#2b2000}
+.gb-lane{position:relative;flex:0 0 auto;background:repeating-linear-gradient(90deg,transparent 0 59px,rgba(255,255,255,.05) 59px 60px)}
+.gb-r{position:absolute;top:6px;bottom:6px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);touch-action:pan-x pan-y}
+.gb-r canvas{position:absolute;left:0;top:20px;width:100%;height:calc(100% - 20px);border-radius:0 0 7px 7px;pointer-events:none}
+.gb-r .gb-n{position:absolute;left:7px;top:1px;right:7px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.gb-r.mu{opacity:.45}
+.gb-r.sel{box-shadow:0 0 0 2px #fff;z-index:3;filter:brightness(1.25);touch-action:none}
+.gb-r .gb-h{position:absolute;top:0;bottom:0;width:24px;display:none;touch-action:none;z-index:4}
 .gb-r.sel .gb-h{display:block}
-.gb-h::after{content:"";position:absolute;top:30%;bottom:30%;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.gb-h.l{left:-11px}.gb-h.l::after{left:8px}.gb-h.r{right:-11px}.gb-h.r::after{right:8px}
-.gb-ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffb300;pointer-events:none;z-index:5}
+.gb-h::after{content:"";position:absolute;top:28%;bottom:28%;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.gb-h.l{left:-12px}.gb-h.l::after{left:9px}.gb-h.r{right:-12px}.gb-h.r::after{right:9px}
+.gb-ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffb300;pointer-events:none;z-index:6}
 .gb-ph i{position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #ffb300;border-bottom:0}
-.gb-ins{position:absolute;top:24px;bottom:0;width:4px;margin-left:-2px;background:#fff;border-radius:2px;display:none;z-index:6;pointer-events:none}
-.gb-in.dragging .gb-r{opacity:.85}
+.gb-snap{position:absolute;top:24px;bottom:0;width:1px;background:#7cf;display:none;z-index:5;pointer-events:none}
 .gb-hint{font-size:13px;color:var(--sub);margin:6px 0 0;text-align:center}
 .au-btns{grid-template-columns:1fr 1fr 1fr}
 .au-btns button{font-size:13px}
+.au-btns button.on{background:var(--main);color:#fff}
+.au-sub{margin-top:10px;padding:10px;border-radius:10px;background:rgba(111,147,255,.12)}
+.au-sub h4{margin:0 0 4px;font-size:14px}
+.au-sub label{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+.au-sub .ro{display:flex;gap:8px;margin-top:8px}.au-sub .ro button{flex:1;padding:9px;border:0;border-radius:9px;background:#eef2ff;color:var(--main-d);font-weight:700;font-size:13px}
 </style>
 <meta name="theme-color" content="#14161f">
 <link rel="stylesheet" href="ip-theme.css">
@@ -179,20 +192,29 @@ audio{background:none}
     <div class="hint" id="au-name">也可以選影片，只會取出聲音。</div>
   </div>
   <div class="card" id="au-edit" style="display:none">
-    <h3>② 剪輯</h3>
+    <h3>② 多軌編輯</h3>
     <div class="gb-bar"><button id="au-home" aria-label="回到開頭">⏮</button><button id="au-play" class="pl">▶</button><span class="gb-time"><b id="au-tm">0:00.0</b> / <span id="au-d">0:00.0</span></span><button id="au-zo" aria-label="縮小">－</button><button id="au-zi" aria-label="放大">＋</button></div>
-    <div class="gb-wave" id="au-wave"><div class="gb-in" id="au-in"><canvas id="au-ru" height="24"></canvas><div class="gb-track" id="au-track"></div><div class="gb-ins" id="au-ins"></div><div class="gb-ph" id="au-ph"><i></i></div></div></div>
-    <div class="gb-hint" id="au-hint">點一下區塊選取；點上方尺標移動播放線</div>
+    <div class="gb-wave" id="au-wave"><div class="gb-in" id="au-in"></div></div>
+    <div class="gb-hint" id="au-hint"></div>
     <div class="au-row"><button data-n="-1">⏪ 1秒</button><button data-n="-0.1">◀ 0.1秒</button><button data-n="0.1">0.1秒 ▶</button><button data-n="1">1秒 ⏩</button></div>
-    <div class="au-btns"><button id="au-cut">✂️ 在播放線分割</button><button id="au-dup">⧉ 複製區塊</button><button id="au-del" class="d">🗑 刪除區塊</button><button id="au-sil">🔇 區塊靜音</button><button id="au-add">➕ 加入音檔</button><button id="au-undo">↩ 復原</button></div>
+    <div class="au-btns"><button id="au-cut">✂️ 在播放線分割</button><button id="au-dup">⧉ 複製區塊</button><button id="au-sil">🔇 區塊靜音</button><button id="au-del" class="d">🗑 刪除區塊</button><button id="au-rip" class="d">⇤ 刪除並補位</button><button id="au-snap" class="on">🧲 吸附：開</button><button id="au-add">➕ 加入音檔</button><button id="au-addt">➕ 新增軌道</button><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button id="au-undo">↩</button><button id="au-redo">↪</button></span></div>
     <input type="file" id="au-file2" multiple style="display:none">
-    <div class="hint">就像 GarageBand：點區塊選取 → 拉兩端的白色把手裁切；長按區塊左右拖＝換順序；把播放線移到要切的地方，按「在播放線分割」。</div>
+    <div class="au-sub" id="au-rg" style="display:none"><h4 id="au-rgn">區塊</h4>
+      <label><span>區塊音量</span><b id="au-rvv">100%</b></label><input type="range" id="au-rv" min="0" max="200" step="5" value="100">
+      <label><span>區塊淡入</span><b id="au-rfiv">0 秒</b></label><input type="range" id="au-rfi" min="0" max="10" step="0.1" value="0">
+      <label><span>區塊淡出</span><b id="au-rfov">0 秒</b></label><input type="range" id="au-rfo" min="0" max="10" step="0.1" value="0">
+    </div>
+    <div class="au-sub" id="au-tk"><h4 id="au-tkn">軌道</h4>
+      <label><span>軌道音量</span><b id="au-tvv">100%</b></label><input type="range" id="au-tv" min="0" max="200" step="5" value="100">
+      <div class="ro"><button id="au-tdel">🗑 刪除這條軌道</button></div>
+    </div>
+    <div class="hint">操作：點區塊選取 → 拉白色把手裁切；<b>選取後</b>再左右（或上下）拖＝移動位置，會自動吸附；點尺標移動播放線；每條軌道左邊 M＝靜音、S＝只聽這軌。電腦快捷鍵：空白鍵播放、S 分割、Delete 刪除、Ctrl+Z 復原、Ctrl+Y 重做、←→ 移動播放線。</div>
   </div>
   <div class="card au-fx" id="au-fx" style="display:none">
-    <h3>③ 音量與淡入淡出</h3>
-    <label><span>音量</span><b id="au-vv">100%</b></label><input type="range" id="au-vol" min="20" max="300" step="5" value="100">
-    <label><span>開頭淡入</span><b id="au-fiv">0 秒</b></label><input type="range" id="au-fi" min="0" max="10" step="0.5" value="0">
-    <label><span>結尾淡出</span><b id="au-fov">0 秒</b></label><input type="range" id="au-fo" min="0" max="10" step="0.5" value="0">
+    <h3>③ 總音量與整首淡入淡出</h3>
+    <label><span>總音量</span><b id="au-vv">100%</b></label><input type="range" id="au-vol" min="20" max="300" step="5" value="100">
+    <label><span>整首開頭淡入</span><b id="au-fiv">0 秒</b></label><input type="range" id="au-fi" min="0" max="10" step="0.5" value="0">
+    <label><span>整首結尾淡出</span><b id="au-fov">0 秒</b></label><input type="range" id="au-fo" min="0" max="10" step="0.5" value="0">
     <button class="sm" id="au-norm" style="margin-top:10px;padding:10px;border:0;border-radius:10px;background:#eef2ff;color:var(--main-d);font-weight:700;width:100%">📈 自動調成適合的音量</button>
     <label><span>音質</span></label><select id="au-q" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:15px"><option value="128k">一般（128k，檔案小）</option><option value="192k" selected>好（192k）</option><option value="320k">最好（320k，檔案大）</option></select>
     <button class="btn" id="au-go">輸出成 MP3</button>
@@ -568,132 +590,175 @@ $('#zip-go').onclick = () => {
   });
 };
 
-/* ---------- ⑤ 音檔剪輯：像 GarageBand 的單軌編輯（區塊、播放線、拉把手裁切、分割、複製、換順序）---------- */
+/* ---------- ⑤ 音檔剪輯：多軌編輯（自由擺放區塊、各軌音量／靜音／獨奏、區塊音量與淡入淡出、吸附、重做；預覽與輸出用同一套混音）---------- */
 (() => {
-  const au = makeRunner('#p-aud');
-  const AC = window.AudioContext || window.webkitAudioContext; let ctx = null, buf = null, pieces = [], undo = [], fileName = '音檔', src = null, pps = 40, selI = -1, ph = 0, raf = 0, fxBuf = null, nColor = 0;
-  const wave = $('#au-wave'), inn = $('#au-in'), ru = $('#au-ru'), track = $('#au-track'), phEl = $('#au-ph'), insEl = $('#au-ins');
-  const COL = ['#2f8cff', '#b45bd6', '#27b58f', '#e08a2b', '#d9566f', '#6c7cff'];
+  const au = makeRunner('#p-aud'), HDR = 64, LH = 76;
+  const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  let ctx = null, tracks = [], regs = [], undo = [], redo = [], sel = null, selT = 1, snapOn = true, pps = 40, ph = 0, live = null, raf = 0, uid = 1, nColor = 0, fileName = '音檔';
+  const wave = $('#au-wave'), inn = $('#au-in'), COL = ['#2f8cff', '#b45bd6', '#27b58f', '#e08a2b', '#d9566f', '#6c7cff'];
   const getCtx = () => (ctx = ctx || new AC()), sr = () => getCtx().sampleRate;
-  const mk = (nc, n) => getCtx().createBuffer(nc, Math.max(1, n), sr());
-  const lenS = p => p.z - p.a, lenOf = p => (p.z - p.a) / sr(), dur = () => pieces.reduce((s, p) => s + lenOf(p), 0);
+  const lenOf = r => (r.z - r.a) / sr(), endOf = r => r.s + lenOf(r), dur = () => regs.reduce((m, r) => Math.max(m, endOf(r)), 0);
   const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
-  function bounds() { const r = []; let t = 0; for (const p of pieces) { r.push([t, t + lenOf(p)]); t += lenOf(p); } return r; }
-  function concat(ps) {
-    const nc = Math.max(...ps.map(p => p.b.numberOfChannels)), n = ps.reduce((s, p) => s + lenS(p), 0), o = mk(nc, n); let at = 0;
-    for (const p of ps) { for (let c = 0; c < nc; c++) o.getChannelData(c).set(p.b.getChannelData(Math.min(c, p.b.numberOfChannels - 1)).subarray(p.a, p.z), at); at += lenS(p); } return o;
-  }
-  function copyBuf(b) { const o = mk(b.numberOfChannels, b.length); for (let c = 0; c < b.numberOfChannels; c++) o.getChannelData(c).set(b.getChannelData(c)); return o; }
-  function setPieces(ps, push, keepSel) { if (push) { undo.push({ ps: pieces, sel: selI }); if (undo.length > 30) undo.shift(); } pieces = ps; buf = ps.length ? concat(ps) : null; fxBuf = null; stop(); if (!keepSel) selI = -1; ph = Math.min(ph, dur()); render(); }
-  const trackW = () => dur() * pps + 70;
+  const byId = id => regs.find(r => r.id === id), trackIdx = id => tracks.findIndex(x => x.id === id);
+  const snapshot = () => ({ tracks: tracks.map(x => ({ ...x })), regs: regs.map(r => ({ ...r })), sel, selT });
+  const apply = s => { tracks = s.tracks.map(x => ({ ...x })); regs = s.regs.map(r => ({ ...r })); sel = s.sel; selT = s.selT; };
+  function edit(fn, keepPlay) { undo.push(snapshot()); if (undo.length > 40) undo.shift(); redo = []; if (!keepPlay) stop(); fn(); ph = Math.min(ph, dur()); render(); }
+  const trackW = () => Math.max(dur() * pps + 90, wave.clientWidth - HDR);
+  // ---------- 畫面 ----------
   function render() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(trackW(), wave.clientWidth); inn.style.width = W + 'px';
-    // 尺標
-    ru.style.width = W + 'px'; ru.width = Math.round(W * dpr); ru.height = Math.round(24 * dpr); const g = ru.getContext('2d'); g.clearRect(0, 0, ru.width, ru.height); g.font = (11 * dpr) + 'px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.8)'; g.strokeStyle = 'rgba(255,255,255,.4)';
+    const dpr = Math.min(2, window.devicePixelRatio || 1), TW = Math.round(trackW()); inn.style.width = (HDR + TW) + 'px'; inn.dataset.pps = pps; inn.innerHTML = '';
+    const rr = document.createElement('div'); rr.className = 'gb-rulerrow'; rr.innerHTML = '<div class="gb-corner">時間</div><canvas id="au-ru"></canvas>'; inn.appendChild(rr);
+    const ru = rr.querySelector('canvas'); ru.style.width = TW + 'px'; ru.width = Math.round(TW * dpr); ru.height = Math.round(24 * dpr); const g = ru.getContext('2d'); g.font = (11 * dpr) + 'px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.8)'; g.strokeStyle = 'rgba(255,255,255,.4)';
     const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300], st = steps.find(s => s * pps >= 54) || 600, sub = st / 5;
-    for (let s = 0; s <= (W - 10) / pps + 0.001; s += sub) { const x = Math.round(s * pps * dpr) + 0.5, major = Math.abs(s / st - Math.round(s / st)) < 0.001; g.beginPath(); g.moveTo(x, ru.height - (major ? 10 : 5) * dpr); g.lineTo(x, ru.height); g.stroke(); if (major) { const m = Math.floor(s / 60); g.fillText(m ? m + ':' + String(Math.round(s % 60)).padStart(2, '0') : (Math.round(s * 10) / 10) + 's', x + 3 * dpr, 9 * dpr); } }
-    // 區塊
-    track.innerHTML = ''; const bs = bounds();
-    pieces.forEach((p, i) => {
-      const el = document.createElement('div'); el.className = 'gb-r' + (i === selI ? ' sel' : ''); el.dataset.i = i; el.style.left = bs[i][0] * pps + 'px'; el.style.width = Math.max(4, lenOf(p) * pps - 2) + 'px'; el.style.background = COL[p.c % COL.length];
-      el.innerHTML = '<span class="gb-n">' + (p.mute ? '🔇 ' : '') + p.n.replace(/</g, '&lt;') + '</span><canvas></canvas><i class="gb-h l"></i><i class="gb-h r"></i>'; track.appendChild(el); drawWave(el.querySelector('canvas'), p, dpr);
+    for (let s = 0; s * pps <= TW; s += sub) { const x = Math.round(s * pps * dpr) + 0.5, major = Math.abs(s / st - Math.round(s / st)) < 0.001; g.beginPath(); g.moveTo(x, ru.height - (major ? 10 : 5) * dpr); g.lineTo(x, ru.height); g.stroke(); if (major) { const m = Math.floor(s / 60); g.fillText(m ? m + ':' + String(Math.round(s % 60)).padStart(2, '0') : (Math.round(s * 10) / 10) + 's', x + 3 * dpr, 9 * dpr); } }
+    bindRuler(ru);
+    tracks.forEach((tk, ti) => {
+      const row = document.createElement('div'); row.className = 'gb-row' + (tk.id === selT ? ' cur' : ''); row.dataset.t = tk.id;
+      row.innerHTML = `<div class="gb-hd" data-t="${tk.id}"><span>軌道 ${ti + 1}</span><span class="ms"><button class="m${tk.mute ? ' on' : ''}" data-a="m" aria-label="靜音">M</button><button class="s${tk.solo ? ' on' : ''}" data-a="s" aria-label="獨奏">S</button></span></div><div class="gb-lane" data-t="${tk.id}" style="width:${TW}px"></div>`;
+      const lane = row.querySelector('.gb-lane'); regs.filter(r => r.t === tk.id).forEach(r => lane.appendChild(regEl(r, dpr))); inn.appendChild(row);
     });
-    $('#au-d').textContent = fmt(dur()); $('#au-undo').disabled = !undo.length; const has = selI >= 0; ['au-dup', 'au-del', 'au-sil'].forEach(id => $('#' + id).disabled = !has);
-    $('#au-hint').textContent = has ? '已選取區塊：拉兩端的白色把手裁切，或用下方按鈕' : '點一下區塊選取；點上方尺標移動播放線';
-    movePh();
+    const sn = document.createElement('div'); sn.className = 'gb-snap'; sn.id = 'au-snapl'; inn.appendChild(sn);
+    const pe = document.createElement('div'); pe.className = 'gb-ph'; pe.id = 'au-ph'; pe.innerHTML = '<i></i>'; inn.appendChild(pe);
+    inn.style.height = (24 + tracks.length * (LH + 1)) + 'px'; $('#au-d').textContent = fmt(dur()); ui(); movePh();
   }
-  function drawWave(cv, p, dpr) {
-    const w = Math.min(8000, Math.max(2, Math.round(lenOf(p) * pps * dpr))), h = 90; cv.width = w; cv.height = h; const g = cv.getContext('2d'), ch = p.b.getChannelData(0), n = lenS(p), step = n / w; g.fillStyle = 'rgba(255,255,255,.85)';
-    for (let x = 0; x < w; x++) { let lo = 1, hi = -1; const a = p.a + Math.floor(x * step), b = Math.min(p.z, p.a + Math.floor((x + 1) * step) + 1), k = Math.max(1, Math.floor((b - a) / 30)); for (let i = a; i < b; i += k) { const v = ch[i]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi < lo) { lo = hi = 0; } if (p.mute) { lo = hi = 0; } const y1 = (1 - hi) * h / 2, y2 = (1 - lo) * h / 2; g.fillRect(x, y1, 1, Math.max(1, y2 - y1)); }
+  function regEl(r, dpr) {
+    const el = document.createElement('div'); el.className = 'gb-r' + (r.id === sel ? ' sel' : '') + (r.mute ? ' mu' : ''); el.dataset.id = r.id; el.style.left = r.s * pps + 'px'; el.style.width = Math.max(6, lenOf(r) * pps - 2) + 'px'; el.style.background = COL[r.c % COL.length];
+    el.innerHTML = '<span class="gb-n">' + (r.mute ? '🔇 ' : '') + r.n.replace(/</g, '&lt;') + '</span><canvas></canvas><i class="gb-h l"></i><i class="gb-h r"></i>'; drawWave(el.querySelector('canvas'), r, dpr); return el;
   }
-  function movePh() { phEl.style.left = ph * pps + 'px'; $('#au-tm').textContent = fmt(ph); }
-  // 尺標：點／拖＝移動播放線
-  const tFromX = e => Math.max(0, Math.min(dur(), (e.clientX - inn.getBoundingClientRect().left) / pps));
-  ru.addEventListener('pointerdown', e => { if (!buf) return; e.preventDefault(); ru.setPointerCapture(e.pointerId); const was = !!src; if (was) stop(); ph = tFromX(e); movePh(); const mv = ev => { ph = tFromX(ev); movePh(); }; const up = () => { ru.removeEventListener('pointermove', mv); ru.removeEventListener('pointerup', up); ru.removeEventListener('pointercancel', up); if (was) play(); }; ru.addEventListener('pointermove', mv); ru.addEventListener('pointerup', up); ru.addEventListener('pointercancel', up); });
-  // 區塊：點一下選取；長按左右拖＝換順序；兩端把手＝裁切
-  let dg = null;
-  track.addEventListener('pointerdown', e => {
-    if (!buf) return; const h = e.target.closest('.gb-h'), r = e.target.closest('.gb-r');
-    if (h && r) { e.preventDefault(); e.stopPropagation(); trimStart(e, h, r); return; }
-    if (!r) { selI = -1; ph = tFromX(e); render(); return; }
-    const i = +r.dataset.i; dg = { id: e.pointerId, x0: e.clientX, y0: e.clientY, i, t: tFromX(e), live: false, to: -1 };
-    dg.tm = setTimeout(() => { if (!dg || pieces.length < 2) return; dg.live = true; try { track.setPointerCapture(dg.id); } catch (er) {} selI = i; render(); inn.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(15); }, 380);
+  function drawWave(cv, r, dpr) {
+    const w = Math.min(8000, Math.max(2, Math.round(lenOf(r) * pps * dpr))), h = 80; cv.width = w; cv.height = h; const g = cv.getContext('2d'), ch = r.b.getChannelData(0), n = r.z - r.a, step = n / w; g.fillStyle = 'rgba(255,255,255,.85)';
+    for (let x = 0; x < w; x++) { let lo = 1, hi = -1; const a = r.a + Math.floor(x * step), b = Math.min(r.z, r.a + Math.floor((x + 1) * step) + 1), k = Math.max(1, Math.floor((b - a) / 30)); for (let i = a; i < b; i += k) { const v = ch[i]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi < lo) lo = hi = 0; const y1 = (1 - hi) * h / 2, y2 = (1 - lo) * h / 2; g.fillRect(x, y1, 1, Math.max(1, y2 - y1)); }
+  }
+  function ui() {
+    const r = byId(sel), has = !!r, tk = tracks.find(x => x.id === selT) || tracks[0];
+    ['au-dup', 'au-del', 'au-rip', 'au-sil'].forEach(id => $('#' + id).disabled = !has); $('#au-undo').disabled = !undo.length; $('#au-redo').disabled = !redo.length; $('#au-snap').textContent = '🧲 吸附：' + (snapOn ? '開' : '關'); $('#au-snap').classList.toggle('on', snapOn);
+    $('#au-sil').textContent = r && r.mute ? '🔊 取消靜音' : '🔇 區塊靜音'; $('#au-rg').style.display = has ? 'block' : 'none';
+    if (has) { $('#au-rgn').textContent = '區塊：' + r.n; $('#au-rv').value = Math.round(r.v * 100); $('#au-rfi').value = r.fi; $('#au-rfo').value = r.fo; $('#au-rvv').textContent = Math.round(r.v * 100) + '%'; $('#au-rfiv').textContent = r.fi + ' 秒'; $('#au-rfov').textContent = r.fo + ' 秒'; }
+    if (tk) { $('#au-tkn').textContent = '軌道 ' + (trackIdx(tk.id) + 1); $('#au-tv').value = Math.round(tk.vol * 100); $('#au-tvv').textContent = Math.round(tk.vol * 100) + '%'; $('#au-tdel').disabled = tracks.length < 2; }
+    $('#au-addt').disabled = tracks.length >= 8;
+    $('#au-hint').textContent = has ? '已選取區塊：拉白色把手裁切；再拖＝移動位置（可拖到別條軌道）' : '點區塊選取；點上方尺標移動播放線；點軌道左邊可選軌道';
+  }
+  function movePh() { const e = $('#au-ph'); if (e) e.style.left = (HDR + ph * pps) + 'px'; $('#au-tm').textContent = fmt(ph); }
+  const tFromX = e => Math.max(0, (e.clientX - inn.getBoundingClientRect().left - HDR) / pps);
+  // ---------- 吸附 ----------
+  function snapT(t, skip, pxs) { if (!snapOn) return { t, hit: null }; const lim = 10 / pps; let best = null; const cand = [0, ph]; regs.forEach(r => { if (r.id !== skip) { cand.push(r.s, endOf(r)); } }); for (const c of cand) { const d = Math.abs(c - t); if (d <= lim && (best === null || d < best.d)) best = { d, c }; } return best ? { t: best.c, hit: best.c } : { t, hit: null }; }
+  function showSnap(t) { const e = $('#au-snapl'); if (!e) return; if (t == null) { e.style.display = 'none'; return; } e.style.left = (HDR + t * pps) + 'px'; e.style.display = 'block'; }
+  // ---------- 尺標 ----------
+  function bindRuler(ru) { ru.addEventListener('pointerdown', e => { if (!regs.length) return; e.preventDefault(); ru.setPointerCapture(e.pointerId); const was = !!live; if (was) stop(); ph = Math.min(dur(), tFromX(e)); movePh(); const mv = ev => { ph = Math.min(dur(), tFromX(ev)); movePh(); }; const up = () => { ru.removeEventListener('pointermove', mv); ru.removeEventListener('pointerup', up); ru.removeEventListener('pointercancel', up); if (was) play(); }; ru.addEventListener('pointermove', mv); ru.addEventListener('pointerup', up); ru.addEventListener('pointercancel', up); }); }
+  // ---------- 區塊手勢：點選／選取後拖曳移動／把手裁切 ----------
+  let gest = null;
+  inn.addEventListener('pointerdown', e => {
+    const hd = e.target.closest('.gb-hd'); if (hd) { const id = +hd.dataset.t, b = e.target.closest('button');
+      if (b) { const tk = tracks.find(x => x.id === id); const was = !!live; edit(() => { if (b.dataset.a === 'm') tk.mute = !tk.mute; else tk.solo = !tk.solo; }); if (was) play(); } else { selT = id; render(); } return; }
+    const lane = e.target.closest('.gb-lane'); if (!lane) return; const r0 = e.target.closest('.gb-r'), h = e.target.closest('.gb-h');
+    if (h && r0) { e.preventDefault(); trimStart(e, h, r0); return; }
+    if (!r0) { sel = null; selT = +lane.dataset.t; ph = Math.min(dur(), tFromX(e)); render(); return; }
+    const r = byId(+r0.dataset.id); gest = { r, el: r0, id: e.pointerId, x0: e.clientX, y0: e.clientY, s0: r.s, t0: r.t, was: sel === r.id, moved: false, t: tFromX(e) };
+    if (gest.was) { try { r0.setPointerCapture(e.pointerId); } catch (er) {} }
   });
-  track.addEventListener('pointermove', e => {
-    if (!dg) return; if (!dg.live) { if (Math.abs(e.clientX - dg.x0) > 8 || Math.abs(e.clientY - dg.y0) > 8) { clearTimeout(dg.tm); dg.moved = true; } return; }
-    const t = tFromX(e), bs = bounds(); let to = bs.findIndex(r => t < (r[0] + r[1]) / 2); if (to < 0) to = bs.length; dg.to = to; insEl.style.left = (to >= bs.length ? bs[bs.length - 1][1] : bs[to][0]) * pps + 'px'; insEl.style.display = 'block';
-    const rc = wave.getBoundingClientRect(); if (e.clientX > rc.right - 30) wave.scrollLeft += 12; else if (e.clientX < rc.left + 30) wave.scrollLeft -= 12;
+  inn.addEventListener('pointermove', e => {
+    if (!gest) return; const d = gest;
+    if (!d.was) { if (Math.abs(e.clientX - d.x0) > 8 || Math.abs(e.clientY - d.y0) > 8) d.moved = true; return; }
+    if (!d.moved && Math.abs(e.clientX - d.x0) < 5 && Math.abs(e.clientY - d.y0) < 5) return; d.moved = true;
+    let s = Math.max(0, d.s0 + (e.clientX - d.x0) / pps); const a = snapT(s, d.r.id), b = snapT(s + lenOf(d.r), d.r.id), da = Math.abs(a.t - s), db = Math.abs(b.t - (s + lenOf(d.r)));
+    let hit = null; if (a.hit !== null && (b.hit === null || da <= db)) { s = a.t; hit = a.hit; } else if (b.hit !== null) { s = b.t - lenOf(d.r); hit = b.hit; } if (s < 0) { s = 0; } d.ns = s; d.el.style.left = s * pps + 'px'; showSnap(hit);
+    const rows = [...inn.querySelectorAll('.gb-row')]; const row = rows.find(x => { const q = x.getBoundingClientRect(); return e.clientY >= q.top && e.clientY < q.bottom; }); if (row) { const lane = row.querySelector('.gb-lane'); if (lane !== d.el.parentNode) lane.appendChild(d.el); d.nt = +lane.dataset.t; }
+    const rc = wave.getBoundingClientRect(); if (e.clientX > rc.right - 30) wave.scrollLeft += 12; else if (e.clientX < rc.left + HDR + 30) wave.scrollLeft -= 12;
   });
-  const endDrag = e => {
-    if (!dg) return; const d = dg; dg = null; clearTimeout(d.tm); insEl.style.display = 'none'; inn.classList.remove('dragging');
-    if (d.live) { if (d.to >= 0 && d.to !== d.i && d.to !== d.i + 1) { const ps = pieces.slice(), [m] = ps.splice(d.i, 1), at = d.to > d.i ? d.to - 1 : d.to; ps.splice(at, 0, m); selI = at; setPieces(ps, true, true); } return; }
-    if (d.moved || e.type === 'pointercancel') return; selI = d.i; ph = d.t; render();
+  const endG = e => {
+    if (!gest) return; const d = gest; gest = null; showSnap(null);
+    if (d.moved && d.was && e.type !== 'pointercancel') { const ns = d.ns != null ? d.ns : d.s0, nt = d.nt != null ? d.nt : d.t0; if (Math.abs(ns - d.s0) > 0.001 || nt !== d.t0) { edit(() => { d.r.s = ns; d.r.t = nt; selT = nt; }); return; } render(); return; }
+    if (d.moved) return; sel = d.r.id; selT = d.r.t; ph = Math.min(dur(), d.t); render();
   };
-  track.addEventListener('pointerup', endDrag); track.addEventListener('pointercancel', endDrag);
-  wave.addEventListener('touchmove', e => { if ((dg && dg.live) || trimming) if (e.cancelable) e.preventDefault(); }, { passive: false });
-  let trimming = false;
-  function trimStart(e, h, r) {
-    const i = +r.dataset.i, p = pieces[i], left = h.classList.contains('l'), st = bounds()[i][0]; trimming = true; h.setPointerCapture(e.pointerId); const maxR = (p.b.length - p.a) / sr(), maxL = p.a / sr(); let nl = lenOf(p), ns = 0;
-    const mv = ev => { const t = (ev.clientX - inn.getBoundingClientRect().left) / pps;
-      if (left) { ns = Math.max(-maxL, Math.min(lenOf(p) - 0.1, t - st)); r.style.left = (st + ns) * pps + 'px'; r.style.width = Math.max(4, (lenOf(p) - ns) * pps - 2) + 'px'; }
-      else { nl = Math.max(0.1, Math.min(maxR, t - st)); r.style.width = Math.max(4, nl * pps - 2) + 'px'; } };
-    const up = () => { trimming = false; h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-      const q = { ...p }; if (left) q.a = Math.max(0, Math.min(q.z - Math.round(0.1 * sr()), p.a + Math.round(ns * sr()))); else q.z = Math.min(p.b.length, p.a + Math.round(nl * sr()));
-      if (q.a === p.a && q.z === p.z) { render(); return; } const ps = pieces.slice(); ps[i] = q; selI = i; setPieces(ps, true, true); };
+  inn.addEventListener('pointerup', endG); inn.addEventListener('pointercancel', endG);
+  let busy = false; wave.addEventListener('touchmove', e => { if (((gest && gest.was && gest.moved) || busy) && e.cancelable) e.preventDefault(); }, { passive: false });
+  function trimStart(e, h, el) {
+    const r = byId(+el.dataset.id), left = h.classList.contains('l'); busy = true; h.setPointerCapture(e.pointerId); const o = { ...r }; let nr = { ...r };
+    const mv = ev => { let t = (ev.clientX - inn.getBoundingClientRect().left - HDR) / pps; const sn = snapT(t, r.id); t = sn.t; showSnap(sn.hit); nr = { ...o }; const S = sr();
+      if (left) { t = Math.max(o.s - o.a / S, Math.min(endOf(o) - 0.05, t)); nr.s = t; nr.a = Math.round(o.a + (t - o.s) * S); } else { t = Math.min(o.s + (o.b.length - o.a) / S, Math.max(o.s + 0.05, t)); nr.z = Math.round(o.a + (t - o.s) * S); }
+      el.style.left = nr.s * pps + 'px'; el.style.width = Math.max(6, (nr.z - nr.a) / S * pps - 2) + 'px'; };
+    const up = () => { busy = false; showSnap(null); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); if (nr.a === o.a && nr.z === o.z && nr.s === o.s) { render(); return; } edit(() => { Object.assign(r, { s: nr.s, a: nr.a, z: nr.z }); r.fi = Math.min(r.fi, lenOf(r)); r.fo = Math.min(r.fo, lenOf(r)); }); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   }
-  // 播放
-  const fxVals = () => ({ v: +$('#au-vol').value / 100, fi: +$('#au-fi').value, fo: +$('#au-fo').value });
-  function applyFx(b) {
-    const { v, fi, fo } = fxVals(), o = copyBuf(b), n = o.length, r = o.sampleRate, nfi = Math.min(n, Math.round(fi * r)), nfo = Math.min(n, Math.round(fo * r));
-    for (let c = 0; c < o.numberOfChannels; c++) { const d = o.getChannelData(c); for (let i = 0; i < n; i++) { let g = v; if (i < nfi) g *= i / nfi; if (i >= n - nfo) g *= (n - 1 - i) / nfo; d[i] = Math.max(-1, Math.min(1, d[i] * g)); } }
-    return o;
+  // ---------- 混音（預覽與輸出共用）----------
+  const fxM = () => ({ v: +$('#au-vol').value / 100, fi: +$('#au-fi').value, fo: +$('#au-fo').value });
+  function ramp(p, t0, from, len, v, fi, fo) {   // p：音量參數；從這段的第 from 秒開始，共 len 秒；淡入 fi、淡出 fo
+    fi = Math.min(fi, len); fo = Math.min(fo, len - fi); const X = [0, fi, len - fo, len], Y = [fi > 0 ? 0 : v, v, v, fo > 0 ? 0 : v];
+    const gAt = x => { for (let i = 0; i < 3; i++) if (x <= X[i + 1]) { const d = X[i + 1] - X[i]; return d <= 0 ? Y[i + 1] : Y[i] + (Y[i + 1] - Y[i]) * (x - X[i]) / d; } return Y[3]; };
+    p.setValueAtTime(gAt(from), t0); for (let i = 1; i < 4; i++) if (X[i] > from) p.linearRampToValueAtTime(Y[i], t0 + (X[i] - from));
   }
-  function stop() { if (src) { try { src.onended = null; src.stop(); } catch (e) {} src = null; } cancelAnimationFrame(raf); $('#au-play').textContent = '▶'; }
+  function mix(c, from, t0) {   // 把所有區塊排進 c（即時或離線），回傳 master 節點
+    const master = c.createGain(), total = dur(), m = fxM(); ramp(master.gain, t0, from, Math.max(0.01, total), m.v, m.fi, m.fo); master.connect(c.destination);
+    const anyS = tracks.some(x => x.solo);
+    tracks.forEach(tk => { const gT = c.createGain(); gT.gain.value = (tk.mute || (anyS && !tk.solo)) ? 0 : tk.vol; gT.connect(master);
+      regs.filter(r => r.t === tk.id && !r.mute).forEach(r => { const L = lenOf(r), en = r.s + L; if (en <= from) return; const off = Math.max(0, from - r.s), when = t0 + Math.max(0, r.s - from);
+        const s = c.createBufferSource(); s.buffer = r.b; const gR = c.createGain(); ramp(gR.gain, when, off, L, r.v, r.fi, r.fo); s.connect(gR); gR.connect(gT); s.start(when, r.a / r.b.sampleRate + off, L - off); }); });
+    return master;
+  }
+  function stop() { if (live) { try { live.ctx.close(); } catch (e) {} live = null; } cancelAnimationFrame(raf); $('#au-play').textContent = '▶'; }
   function play() {
-    if (!buf) return; stop(); const c = getCtx(); if (c.state === 'suspended') c.resume(); if (ph >= dur() - 0.05) ph = 0;
-    const a = ph; fxBuf = fxBuf || applyFx(buf); src = c.createBufferSource(); src.buffer = fxBuf; src.connect(c.destination); const t0 = c.currentTime; src.start(0, a); $('#au-play').textContent = '⏸';
-    src.onended = () => { stop(); ph = dur(); movePh(); };
-    const tick = () => { if (!src) return; ph = Math.min(dur(), a + (c.currentTime - t0)); movePh(); const x = ph * pps; if (x > wave.scrollLeft + wave.clientWidth - 40 || x < wave.scrollLeft) wave.scrollLeft = Math.max(0, x - 60); raf = requestAnimationFrame(tick); }; tick();
+    if (!regs.length) return; stop(); if (ph >= dur() - 0.05) ph = 0;
+    const c = new AC(); if (c.state === 'suspended') c.resume(); const t0 = c.currentTime + 0.06, from = ph; mix(c, from, t0); live = { ctx: c, t0, from }; $('#au-play').textContent = '⏸';
+    const tick = () => { if (!live) return; ph = Math.min(dur(), from + Math.max(0, c.currentTime - t0)); movePh(); const x = HDR + ph * pps; if (x > wave.scrollLeft + wave.clientWidth - 40 || x < wave.scrollLeft + HDR) wave.scrollLeft = Math.max(0, x - HDR - 60); if (ph >= dur() - 0.01) { stop(); ph = dur(); movePh(); return; } raf = requestAnimationFrame(tick); }; tick();
   }
-  $('#au-play').onclick = () => { if (src) stop(); else play(); };
-  $('#au-home').onclick = () => { const was = !!src; stop(); ph = 0; wave.scrollLeft = 0; movePh(); if (was) play(); };
+  async function bounce() { const total = dur(), S = sr(), oc = new OAC(2, Math.max(1, Math.ceil(total * S) + 1), S); mix(oc, 0, 0); return await oc.startRendering(); }
+  $('#au-play').onclick = () => { if (live) stop(); else play(); };
+  $('#au-home').onclick = () => { const was = !!live; stop(); ph = 0; wave.scrollLeft = 0; movePh(); if (was) play(); };
+  const keepPh = () => { wave.scrollLeft = Math.max(0, HDR + ph * pps - wave.clientWidth / 2); };
   $('#au-zi').onclick = () => { pps = Math.min(600, pps * 1.6); render(); keepPh(); }; $('#au-zo').onclick = () => { pps = Math.max(3, pps / 1.6); render(); keepPh(); };
-  const keepPh = () => { const x = ph * pps; wave.scrollLeft = Math.max(0, x - wave.clientWidth / 2); };
-  $$('#p-aud [data-n]').forEach(b => b.onclick = () => { const was = !!src; stop(); ph = Math.max(0, Math.min(dur(), ph + parseFloat(b.dataset.n))); movePh(); const x = ph * pps; if (x < wave.scrollLeft || x > wave.scrollLeft + wave.clientWidth - 20) wave.scrollLeft = Math.max(0, x - wave.clientWidth / 2); if (was) play(); });
-  // 編輯動作
+  wave.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); pps = Math.max(3, Math.min(600, pps * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); render(); keepPh(); } }, { passive: false });
+  const nudge = d => { const was = !!live; stop(); ph = Math.max(0, Math.min(dur(), ph + d)); movePh(); const x = HDR + ph * pps; if (x < wave.scrollLeft + HDR || x > wave.scrollLeft + wave.clientWidth - 20) wave.scrollLeft = Math.max(0, x - HDR - wave.clientWidth / 2); if (was) play(); };
+  $$('#p-aud [data-n]').forEach(b => b.onclick = () => nudge(parseFloat(b.dataset.n)));
+  // ---------- 編輯動作 ----------
+  function splitReg(r, at, out) { const k = r.a + Math.round((at - r.s) * sr()); const R = { ...r, id: uid++, s: at, a: k, fi: 0 }; r.z = k; r.fo = 0; out.push(R); return R; }
   $('#au-cut').onclick = () => {
-    if (!buf) return; const bs = bounds(); const i = bs.findIndex(r => ph > r[0] + 0.02 && ph < r[1] - 0.02); if (i < 0) return au.status('請先把播放線移到區塊中間（點上方尺標），再按分割', 'err');
-    const p = pieces[i], k = p.a + Math.round((ph - bs[i][0]) * sr()), ps = pieces.slice(); ps.splice(i, 1, { ...p, z: k }, { ...p, a: k }); au.status(''); selI = i; setPieces(ps, true, true);
+    const cands = regs.filter(r => ph > r.s + 0.02 && ph < endOf(r) - 0.02), pick = sel && cands.some(r => r.id === sel) ? cands.filter(r => r.id === sel) : (cands.some(r => r.t === selT) ? cands.filter(r => r.t === selT) : cands);
+    if (!pick.length) return au.status('請先把播放線移到區塊中間（點上方尺標），再按分割', 'err'); au.status('');
+    edit(() => { const add = []; let last = null; pick.forEach(r => { last = splitReg(r, ph, add); }); regs.push(...add); sel = last.id; selT = last.t; });
   };
-  $('#au-dup').onclick = () => { if (selI < 0) return; const ps = pieces.slice(); ps.splice(selI + 1, 0, { ...pieces[selI] }); selI = selI + 1; setPieces(ps, true, true); };
-  $('#au-del').onclick = () => { if (selI < 0) return; if (pieces.length < 2) return au.status('只剩一個區塊，不能全部刪掉', 'err'); const ps = pieces.slice(); ps.splice(selI, 1); setPieces(ps, true); };
-  $('#au-sil').onclick = () => { if (selI < 0) return; const p = pieces[selI], n = lenS(p), z = mk(p.b.numberOfChannels, n), ps = pieces.slice(); ps[selI] = { n: p.n, c: p.c, mute: true, b: z, a: 0, z: n }; setPieces(ps, true, true); };
-  $('#au-undo').onclick = () => { if (!undo.length) return; const u = undo.pop(); pieces = u.ps; selI = u.sel < pieces.length ? u.sel : -1; buf = pieces.length ? concat(pieces) : null; fxBuf = null; stop(); ph = Math.min(ph, dur()); render(); };
-  const fxUi = () => { fxBuf = null; $('#au-vv').textContent = $('#au-vol').value + '%'; $('#au-fiv').textContent = $('#au-fi').value + ' 秒'; $('#au-fov').textContent = $('#au-fo').value + ' 秒'; };
+  $('#au-dup').onclick = () => { const r = byId(sel); if (!r) return; edit(() => { const c = { ...r, id: uid++, s: endOf(r) }; regs.push(c); sel = c.id; }); };
+  $('#au-del').onclick = () => { const r = byId(sel); if (!r) return; edit(() => { regs = regs.filter(x => x.id !== r.id); sel = null; }); };
+  $('#au-rip').onclick = () => { const r = byId(sel); if (!r) return; const L = lenOf(r), en = endOf(r); edit(() => { regs = regs.filter(x => x.id !== r.id); regs.forEach(x => { if (x.t === r.t && x.s >= en - 0.001) x.s = Math.max(0, x.s - L); }); sel = null; }); };
+  $('#au-sil').onclick = () => { const r = byId(sel); if (!r) return; edit(() => { r.mute = !r.mute; }); };
+  $('#au-snap').onclick = () => { snapOn = !snapOn; ui(); };
+  $('#au-addt').onclick = () => { if (tracks.length >= 8) return; edit(() => { const id = Math.max(0, ...tracks.map(x => x.id)) + 1; tracks.push({ id, vol: 1, mute: false, solo: false }); selT = id; }); wave.scrollTop = wave.scrollHeight; };
+  $('#au-tdel').onclick = () => { if (tracks.length < 2) return; edit(() => { regs = regs.filter(r => r.t !== selT); tracks = tracks.filter(x => x.id !== selT); selT = tracks[0].id; sel = null; }); };
+  $('#au-undo').onclick = () => { if (!undo.length) return; stop(); redo.push(snapshot()); apply(undo.pop()); ph = Math.min(ph, dur()); render(); };
+  $('#au-redo').onclick = () => { if (!redo.length) return; stop(); undo.push(snapshot()); apply(redo.pop()); ph = Math.min(ph, dur()); render(); };
+  // 滑桿（一次拖曳只算一步復原）
+  let adj = false; const slider = (id, get, set, lab) => { $(id).addEventListener('input', e => { if (!adj) { undo.push(snapshot()); if (undo.length > 40) undo.shift(); redo = []; adj = true; } set(+e.target.value); lab(); }); $(id).addEventListener('change', () => { adj = false; ui(); if (live) play(); }); };
+  slider('#au-rv', 0, v => { const r = byId(sel); if (r) r.v = v / 100; }, () => { $('#au-rvv').textContent = $('#au-rv').value + '%'; });
+  slider('#au-rfi', 0, v => { const r = byId(sel); if (r) r.fi = v; }, () => { $('#au-rfiv').textContent = $('#au-rfi').value + ' 秒'; });
+  slider('#au-rfo', 0, v => { const r = byId(sel); if (r) r.fo = v; }, () => { $('#au-rfov').textContent = $('#au-rfo').value + ' 秒'; });
+  slider('#au-tv', 0, v => { const x = tracks.find(k => k.id === selT); if (x) x.vol = v / 100; }, () => { $('#au-tvv').textContent = $('#au-tv').value + '%'; });
+  const fxUi = () => { $('#au-vv').textContent = $('#au-vol').value + '%'; $('#au-fiv').textContent = $('#au-fi').value + ' 秒'; $('#au-fov').textContent = $('#au-fo').value + ' 秒'; };
   ['#au-vol', '#au-fi', '#au-fo'].forEach(s => $(s).addEventListener('input', fxUi));
-  $('#au-norm').onclick = () => { if (!buf) return; let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 3) { const v = Math.abs(d[i]); if (v > pk) pk = v; } } if (pk < 0.001) return au.status('這段幾乎沒有聲音', 'err'); $('#au-vol').value = Math.max(20, Math.min(300, Math.floor(0.95 / pk * 100 / 5) * 5)); fxUi(); au.status('已調成適合的音量（把最大聲的地方調到接近滿格）'); };
+  $('#au-norm').onclick = async () => { if (!regs.length) return; au.status('計算音量中…'); const old = $('#au-vol').value; $('#au-vol').value = 100; const b = await bounce(); let pk = 0; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i += 3) { const v = Math.abs(d[i]); if (v > pk) pk = v; } } if (pk < 0.001) { $('#au-vol').value = old; return au.status('這段幾乎沒有聲音', 'err'); } $('#au-vol').value = Math.max(20, Math.min(300, Math.floor(0.95 / pk * 100 / 5) * 5)); fxUi(); au.status('已調成適合的總音量（最大聲處接近滿格）'); };
+  // ---------- 載入 ----------
   async function decode(file) {
     const ab = await file.arrayBuffer(), c = getCtx();
     try { return await new Promise((res, rej) => c.decodeAudioData(ab.slice(0), res, rej)); }
-    catch (e) {
-      au.status('用處理程式轉檔中…（第一次約 30 秒）'); const f = await getFF(au.status); const nm = 'ain.' + ext(file.name);
+    catch (e) { au.status('用處理程式轉檔中…（第一次約 30 秒）'); const f = await getFF(au.status); const nm = 'ain.' + ext(file.name);
       await f.writeFile(nm, await fetchFile(file)); const code = await f.exec(['-i', nm, '-vn', '-ac', '2', '-ar', '44100', 'ain.wav']); if (code !== 0) throw new Error('這個檔案讀不出聲音');
-      const w = await f.readFile('ain.wav'); await cleanup(f, [nm, 'ain.wav']); return await new Promise((res, rej) => c.decodeAudioData(w.buffer.slice(0), res, rej));
-    }
+      const w = await f.readFile('ain.wav'); await cleanup(f, [nm, 'ain.wav']); return await new Promise((res, rej) => c.decodeAudioData(w.buffer.slice(0), res, rej)); }
   }
   const baseName = f => f.name.replace(/\.[^.]+$/, '') || '音檔';
-  async function loadFiles(fs) { const out = []; for (const file of fs) { try { au.status('讀取「' + file.name + '」中…（' + (out.length + 1) + '/' + fs.length + '）'); const b = await decode(file); out.push({ n: baseName(file), c: nColor++, b, a: 0, z: b.length }); } catch (er) { au.status('「' + file.name + '」讀取失敗：' + (er.message || '格式不支援'), 'err'); } } return out; }
+  async function loadFiles(fs, tid, at) {
+    const out = []; let s = at;
+    for (const file of fs) { try { au.status('讀取「' + file.name + '」中…（' + (out.length + 1) + '/' + fs.length + '）'); const b = await decode(file); const r = { id: uid++, n: baseName(file), c: nColor++, b, a: 0, z: b.length, s, t: tid, v: 1, fi: 0, fo: 0, mute: false }; s += b.length / b.sampleRate; out.push(r); } catch (er) { au.status('「' + file.name + '」讀取失敗：' + (er.message || '格式不支援'), 'err'); } }
+    return out;
+  }
   $('#au-file').onchange = async e => {
-    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; stop(); nColor = 0; const ps = await loadFiles(fs); if (!ps.length) return;
-    fileName = ps[0].n; undo = []; ph = 0; selI = -1; $('#au-edit').style.display = 'block'; $('#au-fx').style.display = 'block'; const d = ps.reduce((s, p) => s + lenOf(p), 0); pps = Math.max(6, Math.min(120, (wave.clientWidth - 90) / Math.max(d, 4))); setPieces(ps, false); wave.scrollLeft = 0;
-    $('#au-name').textContent = ps.length > 1 ? '已載入 ' + ps.length + ' 個音檔，依選的順序排好' : fs[0].name + '（' + fmtSize(fs[0].size) + '）'; if (!ps.length) return; au.status('');
+    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; stop(); nColor = 0; const rs = await loadFiles(fs, 1, 0); if (!rs.length) return;
+    tracks = [{ id: 1, vol: 1, mute: false, solo: false }]; regs = rs; undo = []; redo = []; sel = null; selT = 1; ph = 0; fileName = rs[0].n; $('#au-edit').style.display = 'block'; $('#au-fx').style.display = 'block';
+    pps = Math.max(6, Math.min(120, (wave.clientWidth - HDR - 60) / Math.max(dur(), 4))); render(); wave.scrollLeft = 0; $('#au-name').textContent = rs.length > 1 ? '已載入 ' + rs.length + ' 個音檔，接在第 1 軌（可拖到別軌）' : fs[0].name + '（' + fmtSize(fs[0].size) + '）'; au.status('');
   };
-  $('#au-add').onclick = () => { if (buf) $('#au-file2').click(); };
+  $('#au-add').onclick = () => { if (regs.length) $('#au-file2').click(); };
   $('#au-file2').onchange = async e => {
-    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length || !buf) return; stop(); const add = await loadFiles(fs);
-    if (add.length) { setPieces(pieces.concat(add), true); au.status('已加入 ' + add.length + ' 個音檔，接在最後面'); wave.scrollLeft = wave.scrollWidth; }
+    const fs = [...e.target.files]; e.target.value = ''; if (!fs.length || !regs.length) return; stop(); const rs = await loadFiles(fs, selT, ph); if (!rs.length) return;
+    edit(() => { regs.push(...rs); sel = rs[0].id; }); au.status('已加入 ' + rs.length + ' 個音檔，放在播放線位置（軌道 ' + (trackIdx(selT) + 1) + '）');
   };
+  // ---------- 輸出 ----------
   function wavOf(b) {
     const nc = Math.min(2, b.numberOfChannels), n = b.length, r = b.sampleRate, out = new DataView(new ArrayBuffer(44 + n * nc * 2)), w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
     w(0, 'RIFF'); out.setUint32(4, 36 + n * nc * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, nc, true); out.setUint32(24, r, true); out.setUint32(28, r * nc * 2, true); out.setUint16(32, nc * 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * nc * 2, true);
@@ -702,16 +767,26 @@ $('#zip-go').onclick = () => {
     return new Uint8Array(out.buffer);
   }
   $('#au-go').onclick = () => {
-    if (!buf) return au.status('請先選擇音檔', 'err'); stop();
+    if (!regs.length) return au.status('請先選擇音檔', 'err'); stop();
     au.run(async f => {
-      const o = applyFx(buf); await f.writeFile('aw.wav', wavOf(o));
+      au.status('混音中…'); const o = await bounce(); await f.writeFile('aw.wav', wavOf(o)); au.status('轉成 MP3 中…');
       const code = await f.exec(['-i', 'aw.wav', '-vn', '-c:a', 'libmp3lame', '-b:a', $('#au-q').value, 'aout.mp3']); if (code !== 0) throw new Error('輸出 MP3 失敗');
-      const data = await f.readFile('aout.mp3'); await cleanup(f, ['aw.wav', 'aout.mp3']); await au.done(data, (new Set(pieces.map(p => p.n)).size > 1 ? '拼接音檔' : fileName + '_剪輯') + '.mp3', 'audio/mpeg', true);
+      const data = await f.readFile('aout.mp3'); await cleanup(f, ['aw.wav', 'aout.mp3']); await au.done(data, (new Set(regs.map(r => r.n)).size > 1 || tracks.length > 1 ? '混音作品' : fileName + '_剪輯') + '.mp3', 'audio/mpeg', true);
     });
   };
-  window.addEventListener('resize', () => { if (buf) render(); });
-  $$('.tab').forEach(b => { if (b.dataset.t === 'aud') b.addEventListener('click', () => setTimeout(() => { if (buf) render(); }, 50)); });
+  // ---------- 電腦快捷鍵 ----------
+  document.addEventListener('keydown', e => {
+    const pn = $('#p-aud'); if (!pn || !pn.classList.contains('on') || !regs.length) return; const tg = e.target; if (tg && /INPUT|SELECT|TEXTAREA/.test(tg.tagName) && tg.type !== 'range') return; const k = e.key, ctl = e.ctrlKey || e.metaKey;
+    if (k === ' ') { e.preventDefault(); live ? stop() : play(); } else if (!ctl && (k === 's' || k === 'S')) { e.preventDefault(); $('#au-cut').click(); }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); (e.shiftKey ? $('#au-rip') : $('#au-del')).click(); } else if (ctl && (k === 'z' || k === 'Z')) { e.preventDefault(); (e.shiftKey ? $('#au-redo') : $('#au-undo')).click(); } else if (ctl && (k === 'y' || k === 'Y')) { e.preventDefault(); $('#au-redo').click(); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); nudge(e.shiftKey ? -1 : -0.1); } else if (k === 'ArrowRight') { e.preventDefault(); nudge(e.shiftKey ? 1 : 0.1); } else if (k === 'Home') { e.preventDefault(); $('#au-home').click(); }
+  });
+  window.addEventListener('resize', () => { if (regs.length) render(); });
+  $$('.tab').forEach(b => { if (b.dataset.t === 'aud') b.addEventListener('click', () => setTimeout(() => { if (regs.length) render(); }, 50)); });
 })();
+
+/* 可安裝成 App：註冊空殼 service worker（不快取，不影響更新）*/
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
 </script>
 </body>
 </html>
