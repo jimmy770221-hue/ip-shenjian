@@ -150,7 +150,7 @@ audio{background:none}
 <section class="panel" id="p-aud">
   <div class="card">
     <h3>① 選擇音檔</h3>
-    <label class="pick"><input type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" id="au-file">🎵 點這裡選音檔（mp3、m4a、wav…）</label>
+    <label class="pick"><input type="file" id="au-file">🎵 點這裡選音檔（mp3、m4a、wav…）</label>
     <div class="hint" id="au-name">也可以選影片，只會取出聲音。</div>
   </div>
   <div class="card" id="au-edit" style="display:none">
@@ -160,7 +160,7 @@ audio{background:none}
     <div class="au-row"><button id="au-zo" aria-label="縮小">🔍－</button><button id="au-zi" aria-label="放大">🔍＋</button><button id="au-play">▶ 試聽</button><button id="au-selall">全選</button></div>
     <div class="au-row"><button data-n="s-0.1">起點 -0.1</button><button data-n="s+0.1">起點 +0.1</button><button data-n="e-0.1">終點 -0.1</button><button data-n="e+0.1">終點 +0.1</button></div>
     <div class="au-btns"><button id="au-add">➕ 加入音檔（接在最後）</button><button id="au-cut">✂️ 在播放位置分割</button><button id="au-keep">✂️ 只留選取範圍</button><button id="au-del" class="d">🗑 刪除選取範圍</button><button id="au-sil">🔇 選取範圍變靜音</button><button id="au-undo">↩ 復原</button></div>
-    <div class="au-list" id="au-list"></div><input type="file" id="au-file2" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple style="display:none">
+    <div class="au-list" id="au-list"></div><input type="file" id="au-file2" multiple style="display:none">
     <div class="hint">拖曳橘色把手選範圍（放大後更準）。點一下波形可以設定播放位置。下方每一段可以前移、後移、刪除，也可以按「加入音檔」把別的歌接上來。</div>
   </div>
   <div class="card au-fx" id="au-fx" style="display:none">
