@@ -901,7 +901,10 @@ let state = { ratio: '9:16', clips: [], layers: [], texts: [], music: null, kb: 
 let history = [], redoStack = [], lastTouch = null;
 let showRl = false, showMs = false, msSel = new Set(), showCap = false, showClip = false, showAu = false, showSt = false, showEf = false, showKf = false, kfMode = 'clip', kfLyId = null, kfIdx = -1;
 let showFx = false, fxTab = 'f', fxIdx = -1, showLy = false, selLy = null, lyTab = 'p', pendingTpl = null;
-let selVo = null, selClip = null, selOnly = false; const auIn = m => m.in || 0, auLen = (m, a) => m.len != null ? m.len : Math.max(0, ((a && a.dur) || 0) - auIn(m));
+let selVo = null, selClip = null, selOnly = false;
+const fadeG = (o, t, len) => { let g = 1; if (o.fi > 0) g = Math.min(g, t / o.fi); if (o.fo > 0) g = Math.min(g, (len - t) / o.fo); return clamp(g, 0, 1); };
+const musicFade = () => { const m = state.music; if (!m || !(m.fi > 0 || m.fo > 0)) return 1; const a = assets.get(m.asset); return fadeG(m, cur - m.offset, auLen(m, a)); };
+const fadeAf = (o, len) => (o.fi > 0 ? `,afade=t=in:st=0:d=${(+o.fi).toFixed(3)}` : '') + (o.fo > 0 ? `,afade=t=out:st=${Math.max(0, len - o.fo).toFixed(3)}:d=${(+o.fo).toFixed(3)}` : ''); const auIn = m => m.in || 0, auLen = (m, a) => m.len != null ? m.len : Math.max(0, ((a && a.dur) || 0) - auIn(m));
 let cur = 0, playing = false, pps = 80, selText = null, selMusic = false, selTr = null, showAuto = false, dirty = true;
 let clipBd = null, mainDragged = false;   // 複製的素材 / 剛拖過主軌素材（避免放開時又觸發點選）
 let selPic = null;   // 目前「鎖定」可以在畫面上拖移／縮放／旋轉的那一段（clip id）
@@ -1634,7 +1637,7 @@ function musicDecode(m) {
 function musicBuf(m, mw) {   // 回傳 true 表示已由 WebAudio 負責
   if (!playing || mw < 0 || mw >= m.dur) { musicBufStop(); return !!m.buf; }
   const c = awCtx(); if (!mbGain) { mbGain = c.createGain(); mbGain.connect(awMaster); }
-  mbGain.gain.value = clamp(state.vol.music * duckAt(cur), 0, 1);
+  mbGain.gain.value = clamp(state.vol.music * duckAt(cur) * musicFade(), 0, 1);
   if (mbSrc && mbAsset === m) { const exp = mbOff + (c.currentTime - mbT0); if (Math.abs(exp - mw) < 0.35) return true; }
   musicBufStop(); const src = c.createBufferSource(); src.buffer = m.buf; src.connect(mbGain); src.start(0, Math.min(mw, m.buf.duration - 0.01));
   mbSrc = src; mbAsset = m; mbT0 = c.currentTime; mbOff = mw; return true;
@@ -1737,7 +1740,7 @@ function syncMedia() {
   }
   if (state.music) {
     const m = assets.get(state.music.asset), el = m.el, mw0 = cur - state.music.offset, mw = mw0 >= 0 && mw0 < auLen(state.music, m) ? mw0 + auIn(state.music) : -1;
-    el.volume = clamp(state.vol.music * duckAt(cur), 0, 1);
+    el.volume = clamp(state.vol.music * duckAt(cur) * musicFade(), 0, 1);
     if (m.buf && musicBuf(m, mw)) { if (!el.paused) el.pause(); }   // 已解碼：用 WebAudio 播，不會斷斷續續
     else if (playing && mw >= 0 && mw < m.dur) { musicBufStop(); if (needSeek(el, mw, 0.6)) { el.currentTime = mw; } if (el.paused) el.play().catch(() => {}); }
     else { musicBufStop(); if (!el.paused) el.pause(); }
@@ -1798,7 +1801,7 @@ function syncVo() {   // 同一個聲音檔可能被分割成好幾段：每個�
   const act = new Map();
   for (const v of (state.vo || [])) { const a = assets.get(v.asset); if (!a || !a.el) continue; if (!act.has(a)) act.set(a, null); const mw0 = cur - v.offset; if (act.get(a) == null && mw0 >= 0 && mw0 < auLen(v, a)) act.set(a, { v, mw: mw0 + auIn(v) }); }
   act.forEach((o, a) => { const el = a.el;
-    if (o) { el.volume = clamp(o.v.vol == null ? 1 : o.v.vol, 0, 1); if (playing) { if (needSeek(el, o.mw, 0.6)) el.currentTime = o.mw; if (el.paused) el.play().catch(() => {}); } else if (Math.abs(el.currentTime - o.mw) > 0.05) el.currentTime = o.mw; }
+    if (o) { el.volume = clamp((o.v.vol == null ? 1 : o.v.vol) * fadeG(o.v, o.mw - auIn(o.v), auLen(o.v, a)), 0, 1); if (playing) { if (needSeek(el, o.mw, 0.6)) el.currentTime = o.mw; if (el.paused) el.play().catch(() => {}); } else if (Math.abs(el.currentTime - o.mw) > 0.05) el.currentTime = o.mw; }
     else if (!el.paused) el.pause(); });
 }
 let playT0 = 0, wall0 = 0;
@@ -2298,6 +2301,9 @@ document.addEventListener('keydown', e => {
   else if (ctl && (k === 'v' || k === 'V')) click('paste');
   else if (ctl) ok = false;
   else if (k === ' ') { playing ? pause() : play(); }
+  else if ((k === 's' || k === 'S') && 'tmv'.includes(selKind() || 'c')) { pause(); ops.split(); }
+  else if ((k === 'Delete' || k === 'Backspace') && 'tmv'.includes(selKind() || 'c')) { const b = $('#selbar [data-sa="del"]'); if (b) b.click(); }
+  else if (k === 'Escape' && selKind()) unselect();
   else if (k === 's' || k === 'S') click('split');
   else if (k === 'Delete' || k === 'Backspace') click('del');
   else if (k === 'q' || k === 'Q') click('trimL');
@@ -2492,6 +2498,7 @@ function renderCtx() {
     ${(state.duck || {}).on ? `<label>說話時配樂壓低到 <b id="duck-v">${Math.round(((state.duck.amt == null ? 0.35 : state.duck.amt)) * 100)}%</b></label><input type="range" id="duck-a" min="0.05" max="0.8" step="0.05" value="${state.duck.amt == null ? 0.35 : state.duck.amt}">
     <div class="r2"><button class="sm" id="duck-re">🔄 重新分析（剪輯後按一下）</button></div><p class="hint">${state.duck.n ? '已找到 ' + state.duck.n + ' 段有聲音的地方。匯出時會自動重新分析一次。' : '還沒分析到有聲音的地方。'}</p>` : ''}
     <p class="hint">配樂從 ${state.music.offset.toFixed(1)} 秒開始播，總長 ${fmt(m.dur)}。</p>
+    <div class="r2"><label style="flex:1">淡入（秒）<input type="number" id="m-fi" min="0" max="10" step="0.5" value="${state.music.fi || 0}"></label><label style="flex:1">淡出（秒）<input type="number" id="m-fo" min="0" max="10" step="0.5" value="${state.music.fo || 0}"></label></div>
     <div class="r2"><button class="sm" id="m-here">從目前位置開始播</button><button class="sm" id="m-zero">從頭開始播</button></div>
     <div class="r2" style="margin-top:8px"><button class="sm red" id="m-del">刪除配樂</button><button class="sm ok" id="m-ok">完成</button></div>`;
   } else {
@@ -2555,6 +2562,7 @@ function renderCtx() {
     on('#duck-a', 'input', e => { touch('duck'); state.duck.amt = +e.target.value; const v = $('#duck-v'); if (v) v.textContent = Math.round(state.duck.amt * 100) + '%'; });
     on('#duck-a', 'change', async () => { await duckAnalyze(true); syncMedia(); });
     on('#duck-re', 'click', async () => { await duckAnalyze(); renderCtx(); syncMedia(); });
+    ['fi', 'fo'].forEach(k => on('#m-' + k, 'change', e => { commit(); state.music[k] = clamp(+e.target.value || 0, 0, 10); syncMedia(); dirty = true; }));
     on('#m-here', 'click', () => { commit(); state.music.offset = cur; renderTimeline(); renderCtx(); syncMedia(); });
     on('#m-zero', 'click', () => { commit(); state.music.offset = 0; renderTimeline(); renderCtx(); syncMedia(); });
     on('#m-del', 'click', () => { commit(); const a = assets.get(state.music.asset); if (a.el) a.el.pause(); state.music = null; selMusic = false; renderTimeline(); renderCtx(); });
@@ -2747,7 +2755,7 @@ function auHtml() {
   <div class="r2" style="margin-top:6px"><button class="sm" id="au-track">＋ 加入音效／另一首音樂（放在目前位置）</button></div>
   <label>🔔 內建小音效（點一下會試聽，並加在目前位置；沒有版權問題）</label>
   <div class="r2" style="flex-wrap:wrap;gap:6px">${SFX.map(x => `<button class="sm" data-sfx="${x[0]}">${x[1]}</button>`).join('')}</div>
-  ${vos.length ? vos.map((v, i) => `<div class="r2" style="margin-top:6px;align-items:center"><span style="font-size:13px">🎙 ${esc((assets.get(v.asset) || {}).name || '')}（${v.offset.toFixed(1)}秒起）</span><button class="sm" data-voat="${i}">起點＝目前位置</button><button class="sm red" data-vodel="${i}">刪除</button></div><input type="range" data-vovol="${i}" min="0" max="1" step="0.05" value="${v.vol == null ? 1 : v.vol}">`).join('') : ''}
+  ${vos.length ? vos.map((v, i) => `<div class="r2" style="margin-top:6px;align-items:center"><span style="font-size:13px">🎙 ${esc((assets.get(v.asset) || {}).name || '')}（${v.offset.toFixed(1)}秒起）</span><button class="sm" data-voat="${i}">起點＝目前位置</button><button class="sm red" data-vodel="${i}">刪除</button></div><input type="range" data-vovol="${i}" min="0" max="1" step="0.05" value="${v.vol == null ? 1 : v.vol}"><div class="r2"><label style="flex:1;font-size:12px">淡入（秒）<input type="number" data-vofi="${i}" min="0" max="10" step="0.5" value="${v.fi || 0}"></label><label style="flex:1;font-size:12px">淡出（秒）<input type="number" data-vofo="${i}" min="0" max="10" step="0.5" value="${v.fo || 0}"></label></div>`).join('') : ''}
   <label>🥁 節拍標記（剪輯點，會顯示在時間尺上）${bt.length ? '：已標 ' + bt.length + ' 個' : ''}</label>
   <div class="r2"><button class="sm" id="bt-add">📍 在目前位置標記</button><button class="sm" id="bt-auto">🎵 從配樂自動找節拍</button></div>
   <div class="r2" style="margin-top:6px"><button class="sm" id="bt-grid">🥁 依速度標出規律節拍（BPM）</button></div>
@@ -3027,6 +3035,7 @@ function bindAu(on) {
   document.querySelectorAll('#ctx [data-sfx]').forEach(b => b.onclick = () => sfxAdd(b.dataset.sfx));
   on('#au-play', 'click', () => { if (playing) pause(); else play(); });
   document.querySelectorAll('#ctx [data-vodel]').forEach(b => b.onclick = () => { commit(); const v = state.vo.splice(+b.dataset.vodel, 1)[0]; const as = v && assets.get(v.asset); if (as && as.el) as.el.pause(); renderTimeline(); renderCtx(); });
+  ['fi', 'fo'].forEach(k => document.querySelectorAll('#ctx [data-vo' + k + ']').forEach(el => el.addEventListener('change', () => { commit(); state.vo[+el.dataset['vo' + k]][k] = clamp(+el.value || 0, 0, 10); syncVo(); })));
   document.querySelectorAll('#ctx [data-vovol]').forEach(el => el.addEventListener('input', () => { touch('vov' + el.dataset.vovol); state.vo[+el.dataset.vovol].vol = +el.value; syncVo(); }));
   on('#bt-add', 'click', () => { if (!total) return; commit(); const t = +cur.toFixed(2); state.beats = [...new Set([...(state.beats || []), t])].sort((x, y) => x - y); renderTimeline(); renderCtx(); });
   on('#bt-auto', 'click', detectBeats);
@@ -3594,8 +3603,8 @@ $('#xp-go').onclick = async () => {
         const aL = [];
         const afx = audFilters(aud); parts.push(`[0:a]${padT > 0 ? `apad=pad_dur=${padT.toFixed(3)},` : ''}${afx.length ? afx.join(',') + ',' : ''}volume=${V1}[a0]`); aL.push('[a0]');
         layerAudio.forEach(it => { const sp = spd(it.l); parts.push(`[${it.i}:a]${sp !== 1 ? atempoStr(sp) + ',' : ''}adelay=${Math.round(it.l.start * 1000)}:all=1,volume=${(V1 * ((snap.tv && snap.tv[it.l.trk || 0] != null) ? snap.tv[it.l.trk || 0] : 1)).toFixed(3)}[la${it.i}]`); aL.push(`[la${it.i}]`); });
-        if (music) { const ms = Math.round(music.offset * 1000); const dk = (snap.duck && snap.duck.on && snap.duck.env && snap.duck.env.length) ? `volume='${Vm}*(${kfExpr(snap.duck.env.map(q => ({ t: q[0], d: q[1] })), 'd', 1, -music.offset, 't')})':eval=frame` : `volume=${Vm}`; parts.push(`[${mi}:a]atrim=start=${auIn(music).toFixed(3)}${music.len != null ? `:duration=${music.len.toFixed(3)}` : ''},asetpts=PTS-STARTPTS,${dk}${ms > 0 ? `,adelay=${ms}:all=1` : ''}[am]`); aL.push('[am]'); }
-        vos.forEach(v => { parts.push(`[${v.i}:a]atrim=start=${auIn(v).toFixed(3)}${v.len != null ? `:duration=${v.len.toFixed(3)}` : ''},asetpts=PTS-STARTPTS,aresample=44100,volume=${v.vol == null ? 1 : v.vol}${v.offset > 0 ? `,adelay=${Math.round(v.offset * 1000)}:all=1` : ''}[vo${v.i}]`); aL.push(`[vo${v.i}]`); });
+        if (music) { const ms = Math.round(music.offset * 1000); const dk = (snap.duck && snap.duck.on && snap.duck.env && snap.duck.env.length) ? `volume='${Vm}*(${kfExpr(snap.duck.env.map(q => ({ t: q[0], d: q[1] })), 'd', 1, -music.offset, 't')})':eval=frame` : `volume=${Vm}`; parts.push(`[${mi}:a]atrim=start=${auIn(music).toFixed(3)}${music.len != null ? `:duration=${music.len.toFixed(3)}` : ''},asetpts=PTS-STARTPTS${fadeAf(music, auLen(music, assets.get(music.asset)))},${dk}${ms > 0 ? `,adelay=${ms}:all=1` : ''}[am]`); aL.push('[am]'); }
+        vos.forEach(v => { parts.push(`[${v.i}:a]atrim=start=${auIn(v).toFixed(3)}${v.len != null ? `:duration=${v.len.toFixed(3)}` : ''},asetpts=PTS-STARTPTS${fadeAf(v, auLen(v, assets.get(v.asset)))},aresample=44100,volume=${v.vol == null ? 1 : v.vol}${v.offset > 0 ? `,adelay=${Math.round(v.offset * 1000)}:all=1` : ''}[vo${v.i}]`); aL.push(`[vo${v.i}]`); });
         if (aL.length > 1) { parts.push(`${aL.join('')}amix=inputs=${aL.length}:duration=first:normalize=0[aout]`); amap = '[aout]'; } else amap = aL[0];
         if (aud && (aud.fi > 0 || aud.fo > 0)) { const fl = []; if (aud.fi > 0) fl.push(`afade=t=in:st=0:d=${aud.fi}`); if (aud.fo > 0) fl.push(`afade=t=out:st=${Math.max(0, TT - aud.fo).toFixed(3)}:d=${aud.fo}`); parts.push(`${amap}${fl.join(',')}[afo]`); amap = '[afo]'; }
       }
