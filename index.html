@@ -1794,12 +1794,12 @@ function awSync() {
   let g = 1; if (a && a.fi > 0) g = Math.min(g, cur / a.fi); if (a && a.fo > 0) g = Math.min(g, (total - cur) / a.fo);
   awMaster.gain.value = clamp(g, 0, 1);
 }
-function syncVo() {
-  for (const v of (state.vo || [])) {
-    const a = assets.get(v.asset); if (!a || !a.el) continue; const el = a.el, mw0 = cur - v.offset, mw = mw0 >= 0 && mw0 < auLen(v, a) ? mw0 + auIn(v) : -1; el.volume = clamp(v.vol == null ? 1 : v.vol, 0, 1);
-    if (playing && mw >= 0 && mw < a.dur) { if (needSeek(el, mw, 0.6)) { el.currentTime = mw; } if (el.paused) el.play().catch(() => {}); }
-    else if (!el.paused) el.pause();
-  }
+function syncVo() {   // 同一個聲音檔可能被分割成好幾段：每個檔案同一時間只播放其中一段
+  const act = new Map();
+  for (const v of (state.vo || [])) { const a = assets.get(v.asset); if (!a || !a.el) continue; if (!act.has(a)) act.set(a, null); const mw0 = cur - v.offset; if (act.get(a) == null && mw0 >= 0 && mw0 < auLen(v, a)) act.set(a, { v, mw: mw0 + auIn(v) }); }
+  act.forEach((o, a) => { const el = a.el;
+    if (o) { el.volume = clamp(o.v.vol == null ? 1 : o.v.vol, 0, 1); if (playing) { if (needSeek(el, o.mw, 0.6)) el.currentTime = o.mw; if (el.paused) el.play().catch(() => {}); } else if (Math.abs(el.currentTime - o.mw) > 0.05) el.currentTime = o.mw; }
+    else if (!el.paused) el.pause(); });
 }
 let playT0 = 0, wall0 = 0;
 function play() {
@@ -1847,8 +1847,8 @@ function renderSelbar() {
   const B = (a, ic, n, cl) => `<button class="sbtn${cl ? ' ' + cl : ''}" data-sa="${a}"><b>${ic}</b>${n}</button>`;
   const L0 = { c: [['x', '✕', '取消', 'x'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red'], ['fx', '🎨', '調整'], ['kf', '◆', '動畫'], ['clip', '🔊', '片段設定'], ['freeze', '❄', '定格'], ['rep', '🔁', '替換'], ['detach', '🔈', '分離聲音'], ['mvL', '◀', '前移'], ['mvR', '▶', '後移']],
     t: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red']],
-    m: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['del', '🗑', '刪除', 'red']],
-    v: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['del', '🗑', '刪除', 'red']] }[k];
+    m: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['addt', '➕', '加音軌'], ['del', '🗑', '刪除', 'red']],
+    v: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['addt', '➕', '加音軌'], ['del', '🗑', '刪除', 'red']] }[k];
   if (sb.dataset.k !== k) { sb.innerHTML = L0.map(q => B(...q)).join(''); sb.dataset.k = k; }
   sb.style.display = 'flex'; tb.style.display = 'none';
 }
@@ -1858,6 +1858,8 @@ $('#selbar').addEventListener('click', ev => {
   if (a === 'x') return unselect();
   if (k === 'c') { if (a === 'dup' || a === 'rep' || a === 'detach') return ops[a](); return poolClick(a); }
   if (a === 'split') return ops.split();
+  if (a === 'addt') return $('#f-track').click();
+  if (k === 'v' && a === 'dup') { const v = state.vo.find(x => x.id === selVo), aa = v && assets.get(v.asset); if (!v) return; commit(); const n = { ...v, id: uid++, offset: +(v.offset + auLen(v, aa)).toFixed(3) }; state.vo.push(n); selVo = n.id; renderTimeline(); return toast('已複製一份放在後面'); }
   if (k === 't') { const t = state.texts.find(x => x.id === selText); if (!t) return;
     if (a === 'edit') { selOnly = false; renderTimeline(); return renderCtx(); }
     if (a === 'dup') { commit(); const n = { ...JSON.parse(JSON.stringify(t)), id: uid++, start: +(t.start + t.dur).toFixed(3) }; state.texts.push(n); selText = n.id; renderTimeline(); dirty = true; return toast('已複製一份放在後面'); }
@@ -1922,7 +1924,9 @@ function renderTimeline() {
     rm.innerHTML = `<div class="mblock${selMusic ? ' sel' : ''}" data-m="1" style="left:${state.music.offset * pps}px;width:${Math.max(30, w - 2)}px">🎵 ${esc(m.name)}${selMusic ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>`;
   } else { rm.style.height = '0'; rm.innerHTML = ''; }
   const rvo = $('#row-vo'), vos = state.vo || []; rvo.style.width = W + 'px';
-  if (vos.length) { rvo.style.height = '28px'; rvo.innerHTML = vos.map(v => { const a = assets.get(v.asset); return a ? `<div class="mblock vblock${selVo === v.id ? ' sel' : ''}" data-vo="${v.id}" style="left:${v.offset * pps}px;width:${Math.max(30, Math.min(auLen(v, a), Math.max(0, total - v.offset)) * pps - 2)}px">🎙 ${esc(a.name)}${selVo === v.id ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>` : ''; }).join(''); } else { rvo.style.height = '0'; rvo.innerHTML = ''; }
+  if (vos.length) { const lanes = [], it = vos.slice().sort((p, q) => p.offset - q.offset).map(v => { const a = assets.get(v.asset); if (!a) return ''; const ln0 = Math.min(auLen(v, a), Math.max(0, total - v.offset)); let ln = lanes.findIndex(e => e <= v.offset + 0.001); if (ln < 0) { ln = lanes.length; lanes.push(0); } lanes[ln] = v.offset + ln0;
+      return `<div class="mblock vblock${selVo === v.id ? ' sel' : ''}" data-vo="${v.id}" style="top:${ln * 28}px;left:${v.offset * pps}px;width:${Math.max(30, ln0 * pps - 2)}px">🎙 ${esc(a.name)}${selVo === v.id ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>`; }).join('');
+    rvo.style.height = Math.max(1, lanes.length) * 28 + 'px'; rvo.innerHTML = it; } else { rvo.style.height = '0'; rvo.innerHTML = ''; }
   setScroll(cur); updateActive(); renderSelbar();
   const qm = document.getElementById('q-music'); if (qm) qm.textContent = state.music ? '🎵 更換音樂' : '🎵 添加音樂';
 }
@@ -2157,6 +2161,7 @@ const ops = {
   cam() { camOpen(); },
   split() {
     if (selText) { const t = state.texts.find(x => x.id === selText); if (t) { const lc = cur - t.start; if (lc < 0.1 || t.dur - lc < 0.1) return toast('請把時間線移到這段文字「中間」再分割'); commit(); const b = { ...JSON.parse(JSON.stringify(t)), id: uid++, start: +cur.toFixed(3), dur: +(t.dur - lc).toFixed(3) }; t.dur = +lc.toFixed(3); state.texts.push(b); renderTimeline(); renderCtx(); dirty = true; return toast('已分割文字'); } }
+    if (selMusic && state.music) { const m = state.music, a = assets.get(m.asset), lc = cur - m.offset, ln = auLen(m, a); if (lc < 0.1 || ln - lc < 0.1) return toast('請把時間線移到配樂「中間」再分割'); const ma = { id: uid++, file: a.file, url: a.url, name: a.name, kind: 'audio', dur: a.dur }, mau = new Audio(); mau.preload = 'auto'; mau.src = a.url; ma.el = mau; assets.set(ma.id, ma); commit(); state.vo = state.vo || []; const nv = { id: uid++, asset: ma.id, offset: +cur.toFixed(3), in: +(auIn(m) + lc).toFixed(3), len: +(ln - lc).toFixed(3), vol: state.vol.music }; state.vo.push(nv); m.len = +lc.toFixed(3); selMusic = false; selVo = nv.id; renderTimeline(); syncMedia(); return toast('已分割配樂（後半段變成下面的音軌，可以單獨拖動）'); }
     if (selVo) { const v = (state.vo || []).find(x => x.id === selVo), a = v && assets.get(v.asset); if (v && a) { const lc = cur - v.offset, ln = auLen(v, a); if (lc < 0.1 || ln - lc < 0.1) return toast('請把時間線移到這段配音「中間」再分割'); commit(); const b = { ...v, id: uid++, offset: +cur.toFixed(3), in: +(auIn(v) + lc).toFixed(3), len: +(ln - lc).toFixed(3) }; v.len = +lc.toFixed(3); state.vo.push(b); renderTimeline(); renderCtx(); syncMedia(); return toast('已分割配音'); } }
     const e = curClip(), local = cur - e.start;
     if (local < 0.1 || e.d - local < 0.1) return toast('請把時間線移到片段「中間」再分割');
