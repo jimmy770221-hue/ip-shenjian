@@ -1162,8 +1162,10 @@ async function addMedia(files) {
   };
   await Promise.all([worker(), worker()]);
   let okN = 0;
-  for (const a of res) if (a) { state.clips.push({ id: uid++, asset: a.id, in: 0, out: a.kind === 'image' ? 3 : a.dur, mute: false }); okN++; }
-  relayout(); renderAll();
+  let at = state.clips.length; if (L.length && cur < total - 0.05) { const e = clipAt(cur); if (e) at = (cur - e.start < e.d / 2) ? e.i : e.i + 1; }   // 跟專業軟體一樣：插在播放線位置（靠近哪一邊就放哪一邊）
+  const at0 = at;
+  for (const a of res) if (a) { state.clips.splice(at++, 0, { id: uid++, asset: a.id, in: 0, out: a.kind === 'image' ? 3 : a.dur, mute: false }); okN++; }
+  relayout(); if (okN && at0 < state.clips.length - okN) { cur = L[at - 1].end; } renderAll(); if (okN) setCur(cur);
   if (errs.length) { toast('成功 ' + okN + ' 個，失敗 ' + errs.length + ' 個：' + errs[0] + (errs.length > 1 ? '（還有 ' + (errs.length - 1) + ' 個失敗）' : '')); if (!okN) { try { history.pop(); } catch (e) {} } }
   else toast('已加入 ' + okN + ' 個素材');
 }
