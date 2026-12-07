@@ -61,6 +61,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 .tblock,.mblock{position:absolute;height:24px;border-radius:6px;font-size:12px;line-height:24px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tblock{background:#7a52d6;border:2px solid #7a52d6}
 .tblock.sel{border-color:var(--hot)}
+.mblock .awf{position:absolute;left:0;top:0;pointer-events:none;opacity:.45}
 .tblock .hd,.mblock .hd{position:absolute;top:0;bottom:0;width:18px;background:rgba(255,179,71,.92);display:flex;align-items:center;justify-content:center;color:#2b1a00;font-weight:900;font-size:13px;font-style:normal;touch-action:none;z-index:2}
 .tblock .hd.l,.mblock .hd.l{left:0}.tblock .hd.r,.mblock .hd.r{right:0}
 .tblock.grab,.mblock.grab{opacity:.85;box-shadow:0 6px 14px rgba(0,0,0,.5);z-index:20}
@@ -1694,12 +1695,17 @@ function clipGainExpr(c, off, d) {   // 給 ffmpeg 的音量算式（t 是這一
 }
 const PKR = 20;
 async function wavePeaks(a) {
-  if (a.pk !== undefined) return; a.pk = null; if (a.kind !== 'video' || !a.file || a.file.size > 80e6) return;
+  if (a.pk !== undefined) return; a.pk = null; if ((a.kind !== 'video' && a.kind !== 'audio') || !a.file || a.file.size > 80e6) return;
   try {
     const c = awCtx(), buf = await c.decodeAudioData(await a.file.arrayBuffer()), d = buf.getChannelData(0), n = Math.ceil(buf.duration * PKR), pk = new Uint8Array(n), w = Math.max(1, Math.floor(buf.sampleRate / PKR));
     for (let i = 0; i < n; i++) { let m = 0; for (let j = i * w, e = Math.min(d.length, j + w); j < e; j += 4) { const v = d[j] < 0 ? -d[j] : d[j]; if (v > m) m = v; } pk[i] = Math.min(255, Math.round(Math.sqrt(m) * 255)); }
     a.pk = pk; renderTimeline();
   } catch (e) {}
+}
+function auWave(o, a, ln) {   // 配樂／音軌的波形（方便對拍子）
+  if (!a) return ''; wavePeaks(a); if (!a.pk) return ''; const W = Math.max(4, ln * pps - 2), i0 = auIn(o); let d = '';
+  for (let x = 1; x < W; x += 3) { const i = Math.floor((i0 + x / pps) * PKR); if (i < 0 || i >= a.pk.length) continue; const h = a.pk[i] / 255 * 11; if (h >= 0.5) d += `M${x} ${(12 - h).toFixed(1)}v${(2 * h).toFixed(1)}`; }
+  return d ? `<svg class="awf" width="${W}" height="24" viewBox="0 0 ${W} 24"><path d="${d}" stroke="#fff" stroke-width="1.6"/></svg>` : '';
 }
 function waveSvg(e, a, pps) {
   if (!a.pk || e.c.mute) return ''; const c = e.c, sp = spd(c), W = Math.max(4, e.d * pps - 2); let d = '';
@@ -1927,11 +1933,11 @@ function renderTimeline() {
   if (state.music) {
     const m = assets.get(state.music.asset), w = Math.min(auLen(state.music, m), Math.max(0, total - state.music.offset)) * pps;
     rm.style.height = '28px';
-    rm.innerHTML = `<div class="mblock${selMusic ? ' sel' : ''}" data-m="1" style="left:${state.music.offset * pps}px;width:${Math.max(30, w - 2)}px">🎵 ${esc(m.name)}${selMusic ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>`;
+    rm.innerHTML = `<div class="mblock${selMusic ? ' sel' : ''}" data-m="1" style="left:${state.music.offset * pps}px;width:${Math.max(30, w - 2)}px">${auWave(state.music, m, w / pps)}<span style="position:relative">🎵 ${esc(m.name)}</span>${selMusic ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>`;
   } else { rm.style.height = '0'; rm.innerHTML = ''; }
   const rvo = $('#row-vo'), vos = state.vo || []; rvo.style.width = W + 'px';
   if (vos.length) { const lanes = [], it = vos.slice().sort((p, q) => p.offset - q.offset).map(v => { const a = assets.get(v.asset); if (!a) return ''; const ln0 = Math.min(auLen(v, a), Math.max(0, total - v.offset)); let ln = lanes.findIndex(e => e <= v.offset + 0.001); if (ln < 0) { ln = lanes.length; lanes.push(0); } lanes[ln] = v.offset + ln0;
-      return `<div class="mblock vblock${selVo === v.id ? ' sel' : ''}" data-vo="${v.id}" style="top:${ln * 28}px;left:${v.offset * pps}px;width:${Math.max(30, ln0 * pps - 2)}px">🎙 ${esc(a.name)}${selVo === v.id ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>`; }).join('');
+      return `<div class="mblock vblock${selVo === v.id ? ' sel' : ''}" data-vo="${v.id}" style="top:${ln * 28}px;left:${v.offset * pps}px;width:${Math.max(30, ln0 * pps - 2)}px">${auWave(v, a, ln0)}<span style="position:relative">🎙 ${esc(a.name)}</span>${selVo === v.id ? '<i class="hd l" data-h="l">‹</i><i class="hd r" data-h="r">›</i>' : ''}</div>`; }).join('');
     rvo.style.height = Math.max(1, lanes.length) * 28 + 'px'; rvo.innerHTML = it; } else { rvo.style.height = '0'; rvo.innerHTML = ''; }
   setScroll(cur); updateActive(); renderSelbar();
   const qm = document.getElementById('q-music'); if (qm) qm.textContent = state.music ? '🎵 更換音樂' : '🎵 添加音樂';
@@ -4174,6 +4180,7 @@ applyRatio(); renderAll(); requestAnimationFrame(tick);
         const en = clipAt(cur), was = en && selPic === en.c.id && !open && !lyOn();
         if (open || lyOn()) { closeCats(); clearSel(); renderTimeline(); renderCtx(); layoutSheet(); updateToolbar(); }
         selPic = en && !was ? en.c.id : null; dirty = true;
+        if (en && !en.c.gap) { selClip = selPic != null ? en.c.id : null; if (selOnly) { selText = null; selMusic = false; selVo = null; selOnly = false; } renderTimeline(); }   // 點畫面＝選取這一段（下面換成片段工具列）
       }
     }
     ptr.delete(e.pointerId); reset();
