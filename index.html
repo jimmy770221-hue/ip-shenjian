@@ -799,7 +799,7 @@ html, body, .ip-tools { background-color: var(--bg); }
     <button class="tlb add" id="tl-add" title="加入照片或影片">＋</button>
     </div></div>
     <div class="playhead"></div>
-    <div class="zb"><button id="z-out">－</button><button id="z-in">＋</button></div>
+    <div class="zb"><button id="z-snap" style="width:48px;font-size:11px;font-weight:700">吸附 開</button><button id="z-out">－</button><button id="z-in">＋</button></div>
   </div>
   <div id="volp"></div>
   </div>
@@ -1919,7 +1919,7 @@ function trkVolOpen(t) {
 /* 第2軌素材：點一下＝選取（和主軌一樣不跳選單）；選取後頭尾有把手可往前／往後推，整段也能拖到別的時間點 */
 (function () {
   const rl = $('#row-l'); let dr = null;
-  const snapT = (v, skip) => { const th = 8 / pps, pts = [0, cur]; L.forEach(e => { pts.push(e.start, e.end); }); state.layers.forEach(o => { if (o !== skip) pts.push(o.start, o.start + o.len); });
+  const snapT = (v, skip) => { const th = snapOn ? 8 / pps : 0, pts = [0, cur]; L.forEach(e => { pts.push(e.start, e.end); }); state.layers.forEach(o => { if (o !== skip) pts.push(o.start, o.start + o.len); });
     let best = v, bd = th; pts.forEach(q => { const d = Math.abs(q - v); if (d < bd) { bd = d; best = q; } }); return best; };
   const mk = (l, blk, mode, e) => { const a = assets.get(l.asset), nb = lyNeighbors(l);
     dr = { l, blk, mode, x0: e.clientX, s0: l.start, n0: l.len, i0: l.in || 0, lo: nb.p ? nb.p.start + nb.p.len : 0, hi: nb.n ? nb.n.start : 1e9, sp: spd(l), vid: a && a.kind === 'video', maxLen: a && a.kind === 'video' ? (a.dur - (l.in || 0)) / spd(l) : 120, moved: false, id: e.pointerId };
@@ -2002,7 +2002,7 @@ function trkVolOpen(t) {
     const gB = g.i > 0 && c[g.i - 1].gap ? c[g.i - 1] : null, gA = g.i < c.length - 1 && c[g.i + 1].gap ? c[g.i + 1] : null, last = g.i === c.length - 1;
     const lB = gB ? gB.out - gB.in : 0, lA = gA ? gA.out - gA.in : 0; let dl = Math.max(ns - X.start, -lB);
     if (Math.abs(dl) < 0.05) { renderTimeline(); return; }
-    let nB = lB + dl, nA = last ? 0 : Math.max(0, lA - dl); if (nB < 0.12) nB = 0; if (nA < 0.12) nA = 0;
+    let nB = lB + dl, nA = last ? 0 : Math.max(0, lA - dl); if (snapOn) { if (nB < 0.12) nB = 0; if (nA < 0.12) nA = 0; }
     const aid = await ensureGapAsset(); commit();
     if (gB) c.splice(c.indexOf(gB), 1); if (gA) c.splice(c.indexOf(gA), 1);
     const xi = c.indexOf(X.c); if (nA >= 0.05) c.splice(xi + 1, 0, { id: uid++, asset: aid, in: 0, out: snap(nA), mute: true, gap: 1 }); if (nB >= 0.05) c.splice(xi, 0, { id: uid++, asset: aid, in: 0, out: snap(nB), mute: true, gap: 1 });
@@ -2052,6 +2052,9 @@ function setPps(v) { pps = clamp(v, 12, 600); renderTimeline(); }
 $('#trk-add').onclick = () => { if ((state.ntrk || 0) + 1 >= MAXTRK) return toast((MAXTRK > 4 ? '電腦' : '手機') + '最多 ' + MAXTRK + ' 條軌道（含主軌），再多會卡'); pause(); commit(); state.ntrk = (state.ntrk || 0) + 1; pendingTpl = null; pendingTrk = state.ntrk - 1; renderTimeline(); $('#f-layer').click(); };
 $('#z-in').onclick = () => setPps(pps * 1.5); $('#z-out').onclick = () => setPps(pps / 1.5);
 // 兩指縮放
+let snapOn = true; try { snapOn = localStorage.getItem('ipsj_snap') !== '0'; } catch (e) {}
+const snapUi = () => { const b = $('#z-snap'); b.textContent = '吸附 ' + (snapOn ? '開' : '關'); b.style.background = snapOn ? '#1d2030ee' : '#7a3a46'; }; snapUi();
+$('#z-snap').onclick = () => { snapOn = !snapOn; try { localStorage.setItem('ipsj_snap', snapOn ? '1' : '0'); } catch (e) {} snapUi(); toast(snapOn ? '吸附已開：會自動靠齊旁邊的片段' : '吸附已關：可以隨意擺放'); };
 let pz = null;
 sc.addEventListener('touchstart', e => { if (e.touches.length === 2) { pz = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), p: pps }; } }, { passive: true });
 sc.addEventListener('touchmove', e => { if (pz && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); setPps(pz.p * d / pz.d); } }, { passive: true });
