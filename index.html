@@ -1986,7 +1986,7 @@ function trkVolOpen(t) {
 /* 第2軌素材：點一下＝選取（和主軌一樣不跳選單）；選取後頭尾有把手可往前／往後推，整段也能拖到別的時間點 */
 (function () {
   const rl = $('#row-l'); let dr = null;
-  const snapT = (v, skip) => { const th = snapOn ? 8 / pps : 0, pts = [0, cur]; L.forEach(e => { pts.push(e.start, e.end); }); state.layers.forEach(o => { if (o !== skip) pts.push(o.start, o.start + o.len); });
+  const snapT = (v, skip) => { const th = snapOn ? 8 / pps : 0, pts = [0, cur, ...(state.beats || [])]; L.forEach(e => { pts.push(e.start, e.end); }); state.layers.forEach(o => { if (o !== skip) pts.push(o.start, o.start + o.len); });
     let best = v, bd = th; pts.forEach(q => { const d = Math.abs(q - v); if (d < bd) { bd = d; best = q; } }); return best; };
   const mk = (l, blk, mode, e) => { const a = assets.get(l.asset), nb = lyNeighbors(l);
     dr = { l, blk, mode, x0: e.clientX, s0: l.start, n0: l.len, i0: l.in || 0, lo: nb.p ? nb.p.start + nb.p.len : 0, hi: nb.n ? nb.n.start : 1e9, sp: spd(l), vid: a && a.kind === 'video', maxLen: a && a.kind === 'video' ? (a.dur - (l.in || 0)) / spd(l) : 120, moved: false, id: e.pointerId };
@@ -2126,7 +2126,7 @@ let blkDragged = false;
 (function () {
   let dr = null;
   const rows = ['#row-t', '#row-m', '#row-vo'].map(q => $(q));
-  const snapX = (v) => { if (!snapOn) return v; const th = 8 / pps, pts = [0, cur]; L.forEach(e => { if (!e.c.gap) pts.push(e.start, e.end); }); let b = v, bd = th; pts.forEach(p => { const d = Math.abs(p - v); if (d < bd) { bd = d; b = p; } }); return b; };
+  const snapX = (v) => { if (!snapOn) return v; const th = 8 / pps, pts = [0, cur, ...(state.beats || [])]; L.forEach(e => { if (!e.c.gap) pts.push(e.start, e.end); }); let b = v, bd = th; pts.forEach(p => { const d = Math.abs(p - v); if (d < bd) { bd = d; b = p; } }); return b; };
   const get = d => { if (d.classList.contains('tblock')) { const t = state.texts.find(x => x.id === +d.dataset.tid); return t && { k: 't', o: t, sel: selText === t.id }; }
     if (d.dataset.vo) { const v = (state.vo || []).find(x => x.id === +d.dataset.vo); return v && { k: 'v', o: v, a: assets.get(v.asset), sel: selVo === v.id }; }
     if (d.dataset.m && state.music) return { k: 'm', o: state.music, a: assets.get(state.music.asset), sel: selMusic }; return null; };
