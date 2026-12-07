@@ -1014,6 +1014,17 @@ function normGaps() {   // 留白＝黑色空白片段：太短的刪掉、相�
   for (let i = c.length - 1; i > 0; i--) if (c[i].gap && c[i - 1].gap) { c[i - 1].out += c[i].out - c[i].in; c.splice(i, 1); }
   while (c.length && c[c.length - 1].gap) c.pop();
 }
+function adjGap(X, side, delta, aid) {   // 不磁吸：片段變短／變長時，旁邊的空白跟著補，其他片段位置不動
+  const c = state.clips, idx = c.indexOf(X); if (idx < 0 || Math.abs(delta) < 0.01) return;
+  if (side === 'r' && idx === c.length - 1) return;
+  const ni = side === 'l' ? idx - 1 : idx + 1, nb = c[ni];
+  if (nb && nb.gap) { const len = nb.out - nb.in + delta; if (len < 0.05) c.splice(ni, 1); else nb.out = nb.in + Math.round(len * 30) / 30; }
+  else if (delta >= 0.05 && aid) c.splice(side === 'l' ? idx : idx + 1, 0, { id: uid++, asset: aid, in: 0, out: Math.round(delta * 30) / 30, mute: true, gap: 1 });
+}
+async function liftClips(ids) {   // 刪除但留空（後面的片段不往前補）
+  const aid = await ensureGapAsset(); commit();
+  state.clips = state.clips.map(c => ids.has(c.id) && !c.gap ? { id: uid++, asset: aid, in: 0, out: Math.round((c.out - c.in) / spd(c) * 30) / 30, mute: true, gap: 1 } : c);
+}
 function relayout() {
   normGaps(); normLy(); L = [];
   state.clips.forEach((c, i) => {
@@ -1968,7 +1979,8 @@ function trkVolOpen(t) {
       dr = { i, c, d, mode: hd.dataset.h, x0: e.clientX, id: e.pointerId, moved: false, in0: c.in, out0: c.out, kf0: c.kf ? JSON.parse(JSON.stringify(c.kf)) : null, d0: en.d, sp: spd(c), rev: !!c.rev, img: a.kind === 'image', max: a.kind === 'image' ? 30 : a.dur, cur0: cur, lim: false };
       try { hd.setPointerCapture(e.pointerId); } catch (x) {} return;
     }
-    if (cur >= en.start - 0.001 && cur < en.end && !gb) {   // 已經點選的片段：直接按住左右拖＝自由移動（拖到別的片段前後＝換位置）
+    if (c.gap) return;
+    if ((e.pointerType === 'mouse' || (cur >= en.start - 0.001 && cur < en.end)) && !gb) {   // 已經點選的片段：直接按住左右拖＝自由移動（拖到別的片段前後＝換位置）
       pause(); gb = { i, d, id: e.pointerId, x0: e.clientX, left0: en.start * pps, sc0: sc.scrollLeft, cx: e.clientX, k: i, vel: 0, moved: false, direct: true };
       try { d.setPointerCapture(e.pointerId); } catch (x) {} return;
     }
@@ -2034,7 +2046,8 @@ function trkVolOpen(t) {
       if (g.direct && !g.moved) return;   // 只是點一下：交給原本的點選
       noClick(); dropClip(g); return;
     }
-    if (!dr || (e && e.pointerId !== dr.id)) return; const m = dr.moved, i = dr.i, c0 = dr.cur0, lim = dr.lim; dr = null;
+    if (!dr || (e && e.pointerId !== dr.id)) return; const m = dr.moved, i = dr.i, c0 = dr.cur0, lim = dr.lim, side = dr.mode, d0 = dr.d0, cc = dr.c; dr = null;
+    if (m && !snapOn && !cc.gap) { adjGap(cc, side === 'l' ? 'l' : 'r', d0 - (cc.out - cc.in) / spd(cc), gapAid()); relayout(); const en = L[state.clips.indexOf(cc)]; afterEdit(clamp(c0, en.start, Math.max(en.start, en.end - 0.01))); return; }
     if (m) { relayout(); const en = L[i]; afterEdit(clamp(c0, en.start, Math.max(en.start, en.end - 0.01))); if (lim) toast('已經到頭了（最前面／最後面或最短）'); }
   };
   rv.addEventListener('pointerup', end); rv.addEventListener('pointercancel', end);
@@ -2099,17 +2112,19 @@ const ops = {
     const e = clipAt(cur), local = cur - e.start;
     if (local < 0.05) return toast('時間線在片段最前面，沒有東西可以裁');
     if (e.d - local < 0.1) return toast('裁掉後片段太短了');
-    commit(); if (e.c.rev) e.c.out -= local * spd(e.c); else e.c.in += local * spd(e.c); if (e.c.kf) e.c.kf = e.c.kf.map(k => ({ ...k, t: +(k.t - local).toFixed(3) })); afterEdit(e.start); toast('已裁掉左邊');
+    commit(); if (e.c.rev) e.c.out -= local * spd(e.c); else e.c.in += local * spd(e.c); if (e.c.kf) e.c.kf = e.c.kf.map(k => ({ ...k, t: +(k.t - local).toFixed(3) })); if (!snapOn) adjGap(e.c, 'l', local, gapAid()); afterEdit(snapOn ? e.start : e.start + local); toast('已裁掉左邊');
   },
   trimR() {
     const e = clipAt(cur), local = cur - e.start;
     if (e.d - local < 0.05) return toast('時間線在片段最後面，沒有東西可以裁');
     if (local < 0.1) return toast('裁掉後片段太短了');
-    commit(); if (e.c.rev) e.c.in = e.c.out - local * spd(e.c); else e.c.out = e.c.in + local * spd(e.c); afterEdit(e.start + local - 0.01); toast('已裁掉右邊');
+    commit(); if (e.c.rev) e.c.in = e.c.out - local * spd(e.c); else e.c.out = e.c.in + local * spd(e.c); if (!snapOn) adjGap(e.c, 'r', e.d - local, gapAid()); afterEdit(e.start + local - 0.01); toast('已裁掉右邊');
   },
   copy() { const e = clipAt(cur); if (!e) return; clipBd = { k: 'c', v: JSON.parse(JSON.stringify(e.c)) }; updateToolbar(); toast('已複製這一段，移到想放的位置按「貼上」（會放在目前這段後面）'); },
   paste() { pasteAny(); },
-  del() { const e = clipAt(cur); commit(); state.clips.splice(e.i, 1); afterEdit(Math.min(e.start, Math.max(0, total - e.d))); toast('已刪除這一段'); },
+  async del() { const e = clipAt(cur); if (!e) return;
+    if (!snapOn && !e.c.gap && e.i < L.length - 1) { await liftClips(new Set([e.c.id])); afterEdit(e.start); toast('已刪除（吸附關：留下空白，後面不往前補）'); return; }
+    commit(); state.clips.splice(e.i, 1); afterEdit(Math.min(e.start, Math.max(0, total - e.d))); toast(e.c.gap ? '已刪除空白（後面往前補）' : '已刪除這一段'); },
   mvL() { const e = clipAt(cur); if (e.i < 1) return; commit(); const c = state.clips; [c[e.i - 1], c[e.i]] = [c[e.i], c[e.i - 1]]; relayout(); afterEdit(L[e.i - 1].start + (cur - e.start)); },
   mvR() { const e = clipAt(cur); if (e.i >= L.length - 1) return; commit(); const c = state.clips; [c[e.i + 1], c[e.i]] = [c[e.i], c[e.i + 1]]; relayout(); afterEdit(L[e.i + 1].start + (cur - e.start)); },
   text() {
@@ -2332,7 +2347,7 @@ function msHtml() {
   return `<h4>☑ 多選片段</h4><p class="hint">在時間軸上點片段來選取或取消，已選 <b>${n}</b> 段。</p>
   <div class="r2"><button class="sm" id="ms-all">全選</button><button class="sm" id="ms-none">全部取消選取</button></div>
   <div class="r2" style="margin-top:6px"><button class="sm"${n ? '' : ' disabled'} id="ms-fx">🎨 把目前這段的濾鏡套用到選取</button><button class="sm"${n ? '' : ' disabled'} id="ms-mute">🔇 選取的靜音／取消靜音</button></div>
-  <div class="r2" style="margin-top:6px"><button class="sm red"${n ? '' : ' disabled'} id="ms-del">🗑 刪除選取的片段</button></div>`;
+  <div class="r2" style="margin-top:6px"><button class="sm red"${n ? '' : ' disabled'} id="ms-del">🗑 刪除選取（後面往前補）</button><button class="sm"${n ? '' : ' disabled'} id="ms-lift">⬚ 刪除選取（留下空白）</button></div>`;
 }
 function bindMs(on) {
   setTimeout(msMark, 0);
@@ -2340,6 +2355,7 @@ function bindMs(on) {
   on('#ms-none', 'click', () => { msSel.clear(); msMark(); renderCtx(); });
   on('#ms-fx', 'click', () => { const e = clipAt(cur); if (!e || !msSel.size) return; commit(); state.clips.forEach(x => { if (msSel.has(x.id) && x !== e.c) FXK.forEach(k => { if (e.c[k] == null) delete x[k]; else x[k] = e.c[k]; }); }); dirty = true; renderTimeline(); msMark(); toast('已套用濾鏡'); });
   on('#ms-mute', 'click', () => { if (!msSel.size) return; commit(); const all = state.clips.filter(x => msSel.has(x.id)).every(x => x.mute); state.clips.forEach(x => { if (msSel.has(x.id)) { if (all) delete x.mute; else x.mute = true; } }); dirty = true; renderTimeline(); msMark(); toast(all ? '已取消靜音' : '已靜音'); });
+  on('#ms-lift', 'click', async () => { if (!msSel.size) return; const n = msSel.size; await liftClips(new Set(msSel)); msSel.clear(); afterEdit(cur); renderCtx(); toast('已刪除 ' + n + ' 段，留下空白'); });
   on('#ms-del', 'click', () => { if (!msSel.size) return; const n = msSel.size; commit(); state.clips = state.clips.filter(x => !msSel.has(x.id)); msSel.clear(); afterEdit(0); renderCtx(); toast('已刪除 ' + n + ' 段'); });
 }
 let ctxSnap = null;
@@ -2387,7 +2403,10 @@ function renderCtx() {
     <div class="r2" style="margin-top:8px"><button class="sm red" id="m-del">刪除配樂</button><button class="sm ok" id="m-ok">完成</button></div>`;
   } else {
     const e = clipAt(cur);
-    if (e) {
+    if (e && e.c.gap) {
+      h += `<h4>目前選取：空白・${e.d.toFixed(1)} 秒</h4><label>空白幾秒</label><div class="r2"><input type="number" id="gap-d" min="0.1" max="600" step="0.1" value="${e.d.toFixed(1)}"></div>
+      <div class="r2" style="margin-top:8px"><button class="sm red" id="gap-del">刪除空白（後面往前補）</button></div>`;
+    } else if (e) {
       const a = assets.get(e.c.asset);
       h += `<h4>目前選取：第 ${e.i + 1} 段（時間軸上橘色框）・${a.kind === 'image' ? '照片' : '影片'}・${e.d.toFixed(1)} 秒</h4>`;
       h += `<div class="r2" style="margin:8px 0 2px"><button class="sm" id="fit-fill">🔍 畫面滿版</button><button class="sm" id="fit-reset">↺ 還原大小</button></div>`;
@@ -2448,6 +2467,8 @@ function renderCtx() {
     on('#m-del', 'click', () => { commit(); const a = assets.get(state.music.asset); if (a.el) a.el.pause(); state.music = null; selMusic = false; renderTimeline(); renderCtx(); });
     on('#m-ok', 'click', () => { selMusic = false; renderTimeline(); renderCtx(); });
   } else {
+    on('#gap-d', 'change', e => { const en = clipAt(cur); if (!en || !en.c.gap) return; commit(); en.c.out = en.c.in + clamp(+e.target.value || 1, 0.1, 600); afterEdit(en.start + 0.01); });
+    on('#gap-del', 'click', () => { const en = clipAt(cur); if (!en || !en.c.gap) return; commit(); state.clips.splice(en.i, 1); afterEdit(en.start); toast('已刪除空白'); });
     on('#img-d', 'change', e => { const en = clipAt(cur); commit(); en.c.out = en.c.in + clamp(+e.target.value || 3, 0.5, 30); afterEdit(cur); });
     on('#fit-fill', 'click', () => { const en = clipAt(cur); if (!en) return; const a = assets.get(en.c.asset), W = cv.width, H = cv.height; commit(); const rw = (en.c.rot || 0) % 180 ? a.h : a.w, rh = (en.c.rot || 0) % 180 ? a.w : a.h; en.c.z = Math.max(W / rw, H / rh) / Math.min(W / rw, H / rh); en.c.x = 0; en.c.y = 0; dirty = true; });
     on('#cover-save', 'click', () => { cv.toBlob(async b => { if (!b) return toast('存圖失敗'); const f = new File([b], '封面.jpg', { type: 'image/jpeg' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (er) { if (er && er.name === 'AbortError') return; } const u = URL.createObjectURL(b), an = document.createElement('a'); an.href = u; an.download = '封面.jpg'; document.body.appendChild(an); an.click(); an.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('封面圖已下載'); }, 'image/jpeg', 0.92); });
