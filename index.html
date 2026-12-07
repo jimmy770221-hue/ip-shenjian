@@ -755,7 +755,7 @@ html, body, .ip-tools { background-color: var(--bg); }
     <button class="tile c6" id="h-chk"><i><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg></i>檢查更新</button>
   </div></div>
   <div id="h-chk-st" style="margin-top:10px;font-size:13px;color:var(--sub);min-height:18px"></div>
-  <div class="hfoot">版本 1126-Z2（快捷鍵、配樂自動壓低）</div>
+  <div class="hfoot">版本 1126-Z3（可在片段之間插入留白）</div>
   </main>
 </div>
 <div id="qm"><div class="qt"><button id="qm-back" aria-label="上一步">‹</button><b id="qm-title">快速成片</b><span id="qm-step"></span><button id="qm-x" aria-label="關閉">✕</button></div><div class="qdots" id="qm-dots"></div><div class="qb" id="qm-body"></div><div class="qf" id="qm-foot"><button id="qm-next">下一步</button></div></div>
@@ -818,6 +818,7 @@ html, body, .ip-tools { background-color: var(--bg); }
   <div id="cats"><div class="hd"><b id="cats-t"></b><button id="cats-x">✕ 關閉</button></div><div id="cats-g"></div></div>
   <div id="tbpool" hidden>
     <button class="tb" data-a="split"><i><svg class="ip-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5 20 19M8 15.5 20 5"/></svg></i>分割</button>
+    <button class="tb" data-a="gap"><i><svg class="ip-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="5" height="10" rx="1"/><rect x="16" y="7" width="5" height="10" rx="1"/><path d="M10 12h4"/></svg></i>留白</button>
     <button class="tb" data-a="freeze"><i><svg class="ip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 7l16 10M4 17 20 7M10 5l2 2 2-2m-4 14 2-2 2 2"/></svg></i>定格</button>
     <button class="tb" data-a="trimL"><i><svg class="ip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16m14-8H8m4-4-4 4 4 4"/></svg></i>裁左邊</button>
     <button class="tb" data-a="trimR"><i><svg class="ip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4v16M5 12h11m-4-4 4 4-4 4"/></svg></i>裁右邊</button>
@@ -1819,10 +1820,10 @@ function updateToolbar() {
   const e = clipAt(cur), has = !!e;
   const set = (a, v) => { const b = document.querySelector(`.tb[data-a="${a}"]`); if (b) b.disabled = !v; };
   if (lyOn()) { const l = state.layers.find(x => x.id === selLy); if (l) { const nb = lyNeighbors(l), mid = cur > l.start + 0.1 && cur < l.start + l.len - 0.1;
-    set('split', mid); set('trimL', mid); set('trimR', mid); set('del', true); set('mvL', !!nb.p); set('mvR', !!nb.n); set('freeze', false);
+    set('split', mid); set('trimL', mid); set('trimR', mid); set('del', true); set('mvL', !!nb.p); set('mvR', !!nb.n); set('freeze', false); set('gap', false);
     set('text', true); set('fx', true); set('copy', true); set('paste', !!clipBd); set('undo', history.length > 0); set('redo', redoStack.length > 0); return; } }
   set('split', has); set('trimL', has); set('trimR', has); set('del', has); set('mvL', has && e.i > 0); set('mvR', has && e.i < L.length - 1);
-  set('text', has); set('fx', has); set('freeze', has); set('copy', has); set('paste', !!clipBd); set('undo', history.length > 0); set('redo', redoStack.length > 0);
+  set('text', has); set('fx', has); set('freeze', has); set('gap', has); set('copy', has); set('paste', !!clipBd); set('undo', history.length > 0); set('redo', redoStack.length > 0);
 }
 function renderTimeline() {
   const h = half(); $('#inner').style.padding = `0 ${h}px 6px`;
@@ -2036,6 +2037,19 @@ const ops = {
     if (c.rev) { c.in = c.out - ls; a.out = c.out - ls; } else { a.in = c.in + ls; c.out = c.in + ls; }
     state.clips.splice(e.i + 1, 0, a); afterEdit(cur); toast('已分割');
   },
+  async gap() {   // 在播放線位置插入一段黑色空白（預設 1 秒），可在「這張照片顯示幾秒」調長短
+    const e = clipAt(cur); if (!e) return; const local = cur - e.start;
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; cv.getContext('2d').fillRect(0, 0, 64, 64);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) return toast('留白失敗，請再試一次');
+    const na = await makeAsset(new File([blob], '留白.png', { type: 'image/png' }));
+    commit();
+    const nc = { id: uid++, asset: na.id, in: 0, out: 1, mute: true, gap: 1 };
+    let idx;
+    if (local < 0.1) idx = e.i;
+    else if (e.d - local < 0.1) idx = e.i + 1;
+    else { const c = e.c, b = { ...c, id: uid++ }, ls = local * spd(c); delete b.kf; delete b.tr; if (c.rev) { c.in = c.out - ls; b.out = c.out - ls; } else { b.in = c.in + ls; c.out = c.in + ls; } state.clips.splice(e.i + 1, 0, b); idx = e.i + 1; }
+    state.clips.splice(idx, 0, nc); relayout(); afterEdit(L[idx].start + 0.05); toast('已插入 1 秒留白（點它，可改秒數）');
+  },
   async freeze() {
     const e = clipAt(cur); if (!e) return; const a = assets.get(e.c.asset), local = cur - e.start;
     let blob;
@@ -2168,7 +2182,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.tb'); if 
   { const ly0 = lyOn() && state.layers.find(x => x.id === selLy), f0 = ly0 && LYOPS[b.dataset.a]; if (f0) { f0(ly0); if (PANEL_OPS.has(b.dataset.a)) closeCats(); layoutSheet(); return; } }
   ops[b.dataset.a](); if (PANEL_OPS.has(b.dataset.a)) closeCats(); layoutSheet(); });
 /* ===== 底部浮出：分類面板＋設定面板（不擠壓預覽）===== */
-const CATS = { cut: ['剪輯', ['split', 'freeze', 'trimL', 'trimR', 'del', 'copy', 'paste', 'mvL', 'mvR', 'rl', 'ms', 'clip']], music: ['音訊', ['lib', 'music', 'au']], text: ['文字', ['text', 'cap']], tpl: ['範本', ['tpl', 'auto']] };
+const CATS = { cut: ['剪輯', ['split', 'gap', 'freeze', 'trimL', 'trimR', 'del', 'copy', 'paste', 'mvL', 'mvR', 'rl', 'ms', 'clip']], music: ['音訊', ['lib', 'music', 'au']], text: ['文字', ['text', 'cap']], tpl: ['範本', ['tpl', 'auto']] };
 let catKey = null;
 function closeCats() { const g = $('#cats-g'), pool = $('#tbpool'); [...g.children].forEach(b => pool.appendChild(b)); $('#cats').classList.remove('on'); catKey = null; }
 function openCat(k) {
@@ -3476,7 +3490,7 @@ $('#xp-go').onclick = async () => {
 
 
 /* ===== 專案暫存（存在這支手機的瀏覽器裡，可以同時放好幾個專案）===== */
-const VER_NOW = '1126-Z2';
+const VER_NOW = '1126-Z3';
 const PJ = { db: null, cur: null, name: '', savedStr: '', stored: new Set() };
 function pjOpen() {
   return new Promise((res, rej) => {
@@ -4051,7 +4065,7 @@ async function libOpen() {
 
 // ===== 自動檢查新版本 =====
 (function () {
-  const VER = '1126-Z2', upd = document.getElementById('upd');
+  const VER = '1126-Z3', upd = document.getElementById('upd');
   const reloadNew = () => {
     try { const t = +sessionStorage.getItem('ipsj-rl') || 0; if (Date.now() - t < 60000) return; sessionStorage.setItem('ipsj-rl', String(Date.now())); } catch (e) {}
     location.replace(location.pathname + '?v=' + Date.now());
