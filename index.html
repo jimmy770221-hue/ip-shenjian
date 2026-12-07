@@ -1850,7 +1850,7 @@ sc.addEventListener('scroll', () => {
   cur = clamp(sc.scrollLeft / pps, 0, total); syncMedia(); dirty = true; updateTime(); updateActive();
 });
 function updateTime() { $('#t-cur').textContent = fmt(cur); $('#t-tot').textContent = fmt(total); }
-function selKind() { if (selOnly && selText && state.texts.find(x => x.id === selText)) return 't'; if (selOnly && selMusic && state.music) return 'm'; if (selOnly && selVo && (state.vo || []).find(v => v.id === selVo)) return 'v'; if (selClip != null && L.find(x => x.c.id === selClip)) return 'c'; return ''; }
+function selKind() { if (selOnly && selText && state.texts.find(x => x.id === selText)) return 't'; if (selOnly && selMusic && state.music) return 'm'; if (selOnly && selVo && (state.vo || []).find(v => v.id === selVo)) return 'v'; const sc0 = selClip != null && L.find(x => x.c.id === selClip); if (sc0) return sc0.c.gap ? 'g' : 'c'; return ''; }
 function poolClick(a) { const b = $('#tbpool').querySelector(`.tb[data-a="${a}"]`); if (b) b.click(); else if (ops[a]) ops[a](); }
 function unselect() { selClip = null; if (selOnly) { selText = null; selMusic = false; selVo = null; selOnly = false; } renderTimeline(); renderCtx(); }
 function renderSelbar() {
@@ -1858,6 +1858,7 @@ function renderSelbar() {
   if (!k) { sb.style.display = 'none'; tb.style.display = ''; sb.dataset.k = ''; return; }
   const B = (a, ic, n, cl) => `<button class="sbtn${cl ? ' ' + cl : ''}" data-sa="${a}"><b>${ic}</b>${n}</button>`;
   const L0 = { c: [['x', '✕', '取消', 'x'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red'], ['spd', '⚡', '變速'], ['fx', '🎨', '濾鏡'], ['crop', '▢', '裁切旋轉'], ['kf', '◆', '動畫'], ['clip', '🔊', '片段設定'], ['freeze', '❄', '定格'], ['rep', '🔁', '替換'], ['detach', '🔈', '分離聲音'], ['mvL', '◀', '前移'], ['mvR', '▶', '後移']],
+    g: [['x', '✕', '取消', 'x'], ['clip', '⏱', '改秒數'], ['gdel', '🗑', '刪除空白', 'red']],
     t: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red']],
     m: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['addt', '➕', '加音軌'], ['del', '🗑', '刪除', 'red']],
     v: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['addt', '➕', '加音軌'], ['del', '🗑', '刪除', 'red']] }[k];
@@ -1869,6 +1870,7 @@ $('#selbar').addEventListener('click', ev => {
   const b = ev.target.closest('[data-sa]'); if (!b) return; const a = b.dataset.sa, k = selKind(); pause();
   if (a === 'x') return unselect();
   if (k === 'c') { if (a === 'dup' || a === 'rep' || a === 'detach') return ops[a](); if (a === 'spd' || a === 'crop' || a === 'fx') { fxTab = a === 'spd' ? 's' : a === 'crop' ? 'x' : 'f'; return poolClick('fx'); } return poolClick(a); }
+  if (k === 'g') { if (a === 'clip') return poolClick('clip'); if (a === 'gdel') { const e = curClip(); if (!e) return; commit(); state.clips.splice(e.i, 1); selClip = null; afterEdit(e.start); return toast('已刪除空白（後面往前補）'); } return; }
   if (a === 'split') return ops.split();
   if (a === 'addt') return $('#f-track').click();
   if (k === 'v' && a === 'dup') { const v = state.vo.find(x => x.id === selVo), aa = v && assets.get(v.asset); if (!v) return; commit(); const n = { ...v, id: uid++, offset: +(v.offset + auLen(v, aa)).toFixed(3) }; state.vo.push(n); selVo = n.id; renderTimeline(); return toast('已複製一份放在後面'); }
