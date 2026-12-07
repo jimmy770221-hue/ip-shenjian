@@ -1233,11 +1233,12 @@ function drawText(g, W, H, x, tl) {
   g.restore();
 }
 const pvSrc = a => (a.pv && !exporting && !xsrc) ? a.pv : a.img;   // 預覽用縮小版，匯出用原圖
-function drawContain(T, src, sw, sh, c) {
+function drawContain(T, src, sw0, sh0, c) {
+  const cr = c && c.cr, sx = cr ? cr[0] * sw0 : 0, sy = cr ? cr[1] * sh0 : 0, sw = cr ? sw0 * (1 - cr[0] - cr[2]) : sw0, sh = cr ? sh0 * (1 - cr[1] - cr[3]) : sh0;
   const W = cv.width, H = cv.height, z = (c && c.z) || 1, ox = (c && c.x) || 0, oy = (c && c.y) || 0, rot = (c && c.rot) || 0, ang = (c && c.ang) || 0;
   const sw2 = rot % 180 ? sh : sw, sh2 = rot % 180 ? sw : sh, s = Math.min(W / sw2, H / sh2) * z;
   T.save(); T.translate(W / 2 + ox * W, H / 2 + oy * H); T.rotate((rot + ang) * Math.PI / 180); T.scale(c && c.fh ? -1 : 1, c && c.fv ? -1 : 1);
-  T.drawImage(src, -sw * s / 2, -sh * s / 2, sw * s, sh * s); T.restore();
+  if (cr) T.drawImage(src, sx, sy, sw, sh, -sw * s / 2, -sh * s / 2, sw * s, sh * s); else T.drawImage(src, -sw * s / 2, -sh * s / 2, sw * s, sh * s); T.restore();
 }
 let xsrc = null;   // 快速匯出時：每一格的影片畫面（key → canvas）
 const fxc = document.createElement('canvas'), fxg = fxc.getContext('2d', { willReadFrequently: true });
@@ -2613,6 +2614,9 @@ function fxHtml() {
     h += `<div class="r2"><button class="sm" data-x="rot">↻ 轉 90°</button><button class="sm" data-x="fh">⇋ 左右翻轉</button></div>
     <div class="r2" style="margin-top:8px"><button class="sm" data-x="fv">⇅ 上下翻轉</button><button class="sm" data-x="reset">還原</button></div>
     <label style="display:block;margin-top:8px">🔄 任意角度旋轉：<b id="fx-ang-v">${c.ang || 0}°</b>（也可以先點畫面選取，再用兩指轉動）</label><input type="range" id="fx-ang" min="-180" max="180" step="1" value="${c.ang || 0}" style="width:100%">
+    <label style="display:block;margin-top:10px">✂ 裁切畫面（切掉上下左右的邊）</label>
+    <div class="r2" style="flex-wrap:wrap">${[['free', '原始'], ['1:1', '1:1'], ['9:16', '9:16'], ['16:9', '16:9'], ['4:3', '4:3'], ['3:4', '3:4']].map(q => `<button class="sm" data-crp="${q[0]}">${q[1]}</button>`).join('')}</div>
+    ${['左', '上', '右', '下'].map((n, i) => `<label style="font-size:12px">${n}邊切掉 <b id="crv${i}">${Math.round(((c.cr || [0, 0, 0, 0])[i]) * 100)}%</b></label><input type="range" data-cri="${i}" min="0" max="0.45" step="0.01" value="${(c.cr || [0, 0, 0, 0])[i]}" style="width:100%">`).join('')}
     <label class="chk"><input type="checkbox" id="fx-bb"${c.bb ? ' checked' : ''}> 🌫 背景模糊填滿（畫面沒填滿時，黑邊改成模糊的同一畫面）</label>
     <p class="hint">目前：旋轉 ${c.rot || 0}°${c.fh ? '・左右翻轉' : ''}${c.fv ? '・上下翻轉' : ''}　（有縮放或照片推近時，背景模糊不會作用）</p>`;
   }
@@ -2643,12 +2647,16 @@ function bindFx(on) {
   });
   document.querySelectorAll('#ctx [data-sp]').forEach(b => b.onclick = () => { commit(); const v = +b.dataset.sp; if (v === 1) delete c.sp; else c.sp = v; afterEdit(e.start); });
   on('#fx-rev', 'change', ev => { commit(); if (ev.target.checked) c.rev = true; else delete c.rev; afterEdit(e.start); });
+  document.querySelectorAll('#ctx [data-cri]').forEach(el => { el.addEventListener('pointerdown', () => commit(), { once: true }); el.addEventListener('input', () => { const q = c.cr ? c.cr.slice() : [0, 0, 0, 0], i = +el.dataset.cri; q[i] = +el.value; if (q[0] + q[2] > 0.9) q[i] = 0.9 - q[(i + 2) % 4]; if (q[1] + q[3] > 0.9) q[i] = 0.9 - q[(i + 2) % 4]; if (q.every(v => v < 0.001)) delete c.cr; else c.cr = q; const lb = document.getElementById('crv' + i); if (lb) lb.textContent = Math.round(q[i] * 100) + '%'; dirty = true; }); });
+  document.querySelectorAll('#ctx [data-crp]').forEach(b => b.onclick = () => { const a = assets.get(c.asset); if (!a) return; commit(); const k = b.dataset.crp; if (k === 'free') { delete c.cr; renderCtx(); dirty = true; return; }
+    const [rw, rh] = k.split(':').map(Number), sw = (c.rot || 0) % 180 ? a.h : a.w, sh = (c.rot || 0) % 180 ? a.w : a.h, want = rw / rh, have = sw / sh;
+    let r; if (have > want) { const cut = (1 - want / have) / 2; r = [cut, 0, cut, 0]; } else { const cut = (1 - have / want) / 2; r = [0, cut, 0, cut]; } if ((c.rot || 0) % 180) r = [r[1], r[0], r[3], r[2]]; c.cr = r.map(v => +v.toFixed(4)); renderCtx(); dirty = true; });
   document.querySelectorAll('#ctx [data-x]').forEach(b => b.onclick = () => {
     commit(); const k = b.dataset.x;
     if (k === 'rot') { c.rot = ((c.rot || 0) + 90) % 360; if (!c.rot) delete c.rot; }
     else if (k === 'fh') { if (c.fh) delete c.fh; else c.fh = true; }
     else if (k === 'fv') { if (c.fv) delete c.fv; else c.fv = true; }
-    else { delete c.rot; delete c.fh; delete c.fv; delete c.ang; }
+    else { delete c.rot; delete c.fh; delete c.fv; delete c.ang; delete c.cr; }
     dirty = true; renderCtx();
   });
   { const sl = document.querySelector('#fx-ang'); if (sl) { sl.oninput = () => { if (!sl._c) { commit(); sl._c = 1; } const v = +sl.value; if (v) c.ang = v; else delete c.ang; document.querySelector('#fx-ang-v').textContent = v + '°'; dirty = true; }; sl.onchange = () => { sl._c = 0; }; } }
@@ -3453,6 +3461,7 @@ $('#xp-go').onclick = async () => {
       const args = a.kind === 'video' ? vin : useKB ? ['-i', names[a.id]] : ['-loop', '1', '-framerate', '30', '-t', String(len), '-i', names[a.id]];
       if (hasA && rev) hasA = false;   // 倒放：不要聲音（和預覽一致）
       const geo = []; if (rev) geo.push('reverse'); if (sp !== 1) geo.push(`setpts=PTS/${sp}`);
+      if (c.cr) { const q = c.cr; geo.push(`crop=trunc(iw*${(1 - q[0] - q[2]).toFixed(4)}/2)*2:trunc(ih*${(1 - q[1] - q[3]).toFixed(4)}/2)*2:trunc(iw*${q[0].toFixed(4)}):trunc(ih*${q[1].toFixed(4)})`); }
       if (c.fh) geo.push('hflip'); if (c.fv) geo.push('vflip');
       const rr = c.rot || 0; if (rr === 90) geo.push('transpose=1'); else if (rr === 180) geo.push('hflip,vflip'); else if (rr === 270) geo.push('transpose=2');
       const pre = geo.length ? geo.join(',') + ',' : '';
