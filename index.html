@@ -1851,7 +1851,7 @@ function renderSelbar() {
   const k = selKind(), sb = $('#selbar'), tb = $('#toolbar'); if (!sb) return;
   if (!k) { sb.style.display = 'none'; tb.style.display = ''; sb.dataset.k = ''; return; }
   const B = (a, ic, n, cl) => `<button class="sbtn${cl ? ' ' + cl : ''}" data-sa="${a}"><b>${ic}</b>${n}</button>`;
-  const L0 = { c: [['x', '✕', '取消', 'x'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red'], ['fx', '🎨', '調整'], ['kf', '◆', '動畫'], ['clip', '🔊', '片段設定'], ['freeze', '❄', '定格'], ['rep', '🔁', '替換'], ['detach', '🔈', '分離聲音'], ['mvL', '◀', '前移'], ['mvR', '▶', '後移']],
+  const L0 = { c: [['x', '✕', '取消', 'x'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red'], ['spd', '⚡', '變速'], ['fx', '🎨', '濾鏡'], ['crop', '▢', '裁切旋轉'], ['kf', '◆', '動畫'], ['clip', '🔊', '片段設定'], ['freeze', '❄', '定格'], ['rep', '🔁', '替換'], ['detach', '🔈', '分離聲音'], ['mvL', '◀', '前移'], ['mvR', '▶', '後移']],
     t: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red']],
     m: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['addt', '➕', '加音軌'], ['del', '🗑', '刪除', 'red']],
     v: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['addt', '➕', '加音軌'], ['del', '🗑', '刪除', 'red']] }[k];
@@ -1862,7 +1862,7 @@ sc.addEventListener('click', ev => { if (ev.target.closest('.clip,.tblock,.mbloc
 $('#selbar').addEventListener('click', ev => {
   const b = ev.target.closest('[data-sa]'); if (!b) return; const a = b.dataset.sa, k = selKind(); pause();
   if (a === 'x') return unselect();
-  if (k === 'c') { if (a === 'dup' || a === 'rep' || a === 'detach') return ops[a](); return poolClick(a); }
+  if (k === 'c') { if (a === 'dup' || a === 'rep' || a === 'detach') return ops[a](); if (a === 'spd' || a === 'crop' || a === 'fx') { fxTab = a === 'spd' ? 's' : a === 'crop' ? 'x' : 'f'; return poolClick('fx'); } return poolClick(a); }
   if (a === 'split') return ops.split();
   if (a === 'addt') return $('#f-track').click();
   if (k === 'v' && a === 'dup') { const v = state.vo.find(x => x.id === selVo), aa = v && assets.get(v.asset); if (!v) return; commit(); const n = { ...v, id: uid++, offset: +(v.offset + auLen(v, aa)).toFixed(3) }; state.vo.push(n); selVo = n.id; renderTimeline(); return toast('已複製一份放在後面'); }
