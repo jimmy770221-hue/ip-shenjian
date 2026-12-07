@@ -2066,7 +2066,8 @@ function trkVolOpen(t) {
       c.splice(n0, rm); if (merged >= 0.05 && aid) c.splice(n0, 0, { id: uid++, asset: aid, in: 0, out: merged, mute: true, gap: 1 });
       const at = Rk ? c.indexOf(Rk) : c.length; c.splice(at, 0, X.c); selTr = null; relayout(); afterEdit(L[c.indexOf(X.c)].start + 0.05); toast('已移動位置'); return;
     }
-    const ns = g.left / pps, snap = v => Math.round(v * 30) / 30;
+    let ns = g.left / pps; const snap = v => Math.round(v * 30) / 30;
+    if (snapOn) { const th = 8 / pps, pts = [cur, ...(state.beats || [])]; let bd = th, bs = ns; pts.forEach(p => { if (Math.abs(p - ns) < bd) { bd = Math.abs(p - ns); bs = p; } if (Math.abs(p - (ns + X.d)) < bd) { bd = Math.abs(p - (ns + X.d)); bs = p - X.d; } }); ns = bs; }   // 放開時靠近播放線或節拍會吸過去
     const gB = g.i > 0 && c[g.i - 1].gap ? c[g.i - 1] : null, gA = g.i < c.length - 1 && c[g.i + 1].gap ? c[g.i + 1] : null, last = g.i === c.length - 1;
     const lB = gB ? gB.out - gB.in : 0, lA = gA ? gA.out - gA.in : 0; let dl = Math.max(ns - X.start, -lB);
     if (Math.abs(dl) < 0.05) { renderTimeline(); return; }
