@@ -4285,7 +4285,7 @@ async function libOpen() {
 
 /* ===== 新手導覽：第一次進來顯示 4 步，可略過；首頁「❓ 使用導覽」可重看 ===== */
 (() => {
-  const G = [['🎬', '選素材', '按「開始剪輯」，從相簿選影片或照片。想快速做完，用「快速成片」一鍵生成。'], ['✂️', '剪一剪', '點時間軸上的片段，用下方「剪輯」工具分割、裁切、調順序。電腦可用空白鍵播放、S 分割。'], ['🎨', '加特效、文字、音樂', '下方工具列往左右滑動，有貼圖、特效、濾鏡、文字與音訊。不喜歡可按「↩ 取消」。'], ['📤', '匯出', '右上角「匯出」選畫質。完成後按分享，選「儲存影片」存進相簿。作品會自動存檔，不怕不小心關掉。']];
+  const G = [['🎬', '選素材', '按「開始剪輯」，從相簿選影片或照片。想快速做完，用「快速成片」一鍵生成。'], ['✂️', '剪一剪', '點一下時間軸上的片段、文字或配樂，下方會出現分割、複製、刪除、變速等工具；選取後按住左右拖就能移動，拉兩端可以裁切。電腦可用空白鍵播放、S 分割。'], ['🎨', '加特效、文字、音樂', '下方工具列往左右滑動，有貼圖、特效、濾鏡、文字與音訊。不喜歡可按「↩ 取消」。'], ['📤', '匯出', '右上角「匯出」選畫質。完成後按分享，選「儲存影片」存進相簿。作品會自動存檔，不怕不小心關掉。']];
   let i = 0; const box = document.getElementById('gd'); if (!box) return;
   const show = n => { i = n; const g = G[i]; document.getElementById('gd-i').textContent = g[0]; document.getElementById('gd-t').textContent = (i + 1) + '／' + G.length + '　' + g[1]; document.getElementById('gd-p').textContent = g[2]; document.getElementById('gd-d').innerHTML = G.map((_, k) => '<i' + (k === i ? ' class="on"' : '') + '></i>').join(''); document.getElementById('gd-n').textContent = i === G.length - 1 ? '開始使用' : '下一步'; };
   const open = () => { show(0); box.style.display = 'flex'; }, close = () => { box.style.display = 'none'; try { localStorage.setItem('ipsj_guide', '1'); } catch (e) {} };
