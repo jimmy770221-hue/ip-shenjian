@@ -2084,6 +2084,9 @@ function trkVolOpen(t) {
       else { let v = dr.in0 - dt * sp; const lo = 0, hi = dr.out0 - mn * sp; dr.lim = v <= lo || v >= hi; v = clamp(v, lo, hi); c.in = v; }
     }
     nd = (c.out - c.in) / sp;
+    if (snapOn && !dr.rev) { const st0 = L[dr.i].start, th = 8 / pps;   // 拉把手時靠近播放線會吸過去
+      if (dr.mode === 'r' && Math.abs(st0 + nd - cur) < th && cur - st0 >= mn) { const v = c.in + (cur - st0) * sp; if (v <= dr.max) { c.out = v; nd = cur - st0; } }
+      if (dr.mode === 'l') { const le = st0 + (dr.d0 - nd); if (Math.abs(le - cur) < th) { const nn = dr.d0 - (cur - st0); const v = c.out - nn * sp; if (v >= 0 && nn >= mn) { c.in = v; nd = nn; } } } }
     if (dr.mode === 'l' && dr.kf0) c.kf = dr.kf0.map(k => ({ ...k, t: +(k.t - (dr.d0 - nd)).toFixed(3) }));
     const cu = cur; relayout(); cur = cu;
     if (dr.mode === 'l') { place(dr.i); dr.d.style.left = (L[dr.i].start + (dr.d0 - nd)) * pps + 'px'; } else place();
