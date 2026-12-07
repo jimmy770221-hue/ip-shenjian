@@ -854,6 +854,7 @@ html, body, .ip-tools { background-color: var(--bg); }
 <input type="file" id="f-layer" accept="video/*,image/*" multiple hidden>
 <input type="file" id="f-music" accept="audio/*,video/*" hidden>
 <input type="file" id="f-lut" accept=".cube,.txt" hidden>
+<input type="file" id="f-rep" accept="video/*,image/*" hidden>
 <input type="file" id="f-track" accept="audio/*,video/*" hidden>
 <div id="pool"></div>
 <div class="toast" id="toast"></div>
@@ -1844,7 +1845,7 @@ function renderSelbar() {
   const k = selKind(), sb = $('#selbar'), tb = $('#toolbar'); if (!sb) return;
   if (!k) { sb.style.display = 'none'; tb.style.display = ''; sb.dataset.k = ''; return; }
   const B = (a, ic, n, cl) => `<button class="sbtn${cl ? ' ' + cl : ''}" data-sa="${a}"><b>${ic}</b>${n}</button>`;
-  const L0 = { c: [['x', '✕', '取消', 'x'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red'], ['fx', '🎨', '調整'], ['kf', '◆', '動畫'], ['clip', '🔊', '片段設定'], ['freeze', '❄', '定格'], ['mvL', '◀', '前移'], ['mvR', '▶', '後移']],
+  const L0 = { c: [['x', '✕', '取消', 'x'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red'], ['fx', '🎨', '調整'], ['kf', '◆', '動畫'], ['clip', '🔊', '片段設定'], ['freeze', '❄', '定格'], ['rep', '🔁', '替換'], ['detach', '🔈', '分離聲音'], ['mvL', '◀', '前移'], ['mvR', '▶', '後移']],
     t: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['dup', '⧉', '複製'], ['del', '🗑', '刪除', 'red']],
     m: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['del', '🗑', '刪除', 'red']],
     v: [['x', '✕', '取消', 'x'], ['edit', '✏', '編輯'], ['split', '✂', '分割'], ['del', '🗑', '刪除', 'red']] }[k];
@@ -1855,7 +1856,7 @@ sc.addEventListener('click', ev => { if (ev.target.closest('.clip,.tblock,.mbloc
 $('#selbar').addEventListener('click', ev => {
   const b = ev.target.closest('[data-sa]'); if (!b) return; const a = b.dataset.sa, k = selKind(); pause();
   if (a === 'x') return unselect();
-  if (k === 'c') { if (a === 'dup') return ops.dup(); return poolClick(a); }
+  if (k === 'c') { if (a === 'dup' || a === 'rep' || a === 'detach') return ops[a](); return poolClick(a); }
   if (a === 'split') return ops.split();
   if (k === 't') { const t = state.texts.find(x => x.id === selText); if (!t) return;
     if (a === 'edit') { selOnly = false; renderTimeline(); return renderCtx(); }
@@ -2195,6 +2196,16 @@ const ops = {
     if (e.d - local < 0.05) return toast('時間線在片段最後面，沒有東西可以裁');
     if (local < 0.1) return toast('裁掉後片段太短了');
     commit(); if (e.c.rev) e.c.in = e.c.out - local * spd(e.c); else e.c.out = e.c.in + local * spd(e.c); if (!snapOn) adjGap(e.c, 'r', e.d - local, gapAid()); afterEdit(e.start + local - 0.01); toast('已裁掉右邊');
+  },
+  rep() { const e = curClip(); if (!e || e.c.gap) return; $('#f-rep').click(); },
+  detach() {
+    const e = curClip(); if (!e || e.c.gap) return; const c = e.c, a = assets.get(c.asset);
+    if (!a || a.kind !== 'video') return toast('照片沒有聲音可以分離');
+    if (c.mute) return toast('這一段已經是靜音（聲音可能已經分離過）');
+    if (c.rev || spd(c) !== 1) return toast('倒放或變速的片段不能分離聲音，請先改回正常速度');
+    const na = { id: uid++, file: a.file, url: a.url, name: '聲音_' + a.name, kind: 'audio', dur: a.dur }, au = new Audio(); au.preload = 'auto'; au.src = a.url; na.el = au; assets.set(na.id, na);
+    commit(); state.vo = state.vo || []; const v = { id: uid++, asset: na.id, offset: +e.start.toFixed(3), in: +c.in.toFixed(3), len: +(c.out - c.in).toFixed(3), vol: c.vol == null ? 1 : c.vol }; state.vo.push(v); c.mute = true;
+    renderTimeline(); syncMedia(); toast('已把聲音分離到下面的音軌（可以單獨拖動、裁切、刪除）');
   },
   dup() { const e = curClip(); if (!e || e.c.gap) return; commit(); const n = JSON.parse(JSON.stringify(e.c)); n.id = uid++; delete n.tr; state.clips.splice(e.i + 1, 0, n); selClip = n.id; afterEdit(cur); toast('已複製一份放在後面'); },
   copy() { const e = curClip(); if (!e) return; clipBd = { k: 'c', v: JSON.parse(JSON.stringify(e.c)) }; updateToolbar(); toast('已複製這一段，移到想放的位置按「貼上」（會放在目前這段後面）'); },
@@ -2933,6 +2944,11 @@ async function addTrack(file) {
     renderTimeline(); if (showAu) renderCtx(); toast('已加入音軌');
   } catch (e) { toast(e.message); }
 }
+$('#f-rep').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const e = curClip(); if (!e || e.c.gap) return;
+  let na; try { toast('替換中…'); na = await makeAsset(f); } catch (er) { return toast(er.message || '這個檔案讀不了'); }
+  commit(); const c = e.c, d = e.d; c.asset = na.id; ['rev', 'sp', 'kf', 'orig', 'bb'].forEach(k => delete c[k]); c.in = 0;
+  if (na.kind === 'image') c.out = d; else { c.out = Math.min(d, na.dur); if (na.dur < d - 0.05) toast('新影片比較短，這一段變成 ' + na.dur.toFixed(1) + ' 秒'); }
+  selClip = c.id; afterEdit(cur); if (!(na.kind !== 'image' && na.dur < d - 0.05)) toast('已替換素材（長度不變）'); };
 $('#f-track').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addTrack(f); };
 let rec = null;
 async function addVo(file, start, dur) {
